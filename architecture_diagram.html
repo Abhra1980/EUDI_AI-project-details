@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Education App - Architecture Diagram</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+      min-height: 100vh;
+      padding: 40px 20px;
+      color: #fff;
+    }
+    
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+    
+    h1 {
+      text-align: center;
+      font-size: 2.5rem;
+      margin-bottom: 10px;
+      background: linear-gradient(90deg, #00d9ff, #00ff88);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    
+    .subtitle {
+      text-align: center;
+      color: #8892b0;
+      margin-bottom: 50px;
+      font-size: 1.1rem;
+    }
+    
+    .architecture {
+      display: flex;
+      flex-direction: column;
+      gap: 30px;
+    }
+    
+    /* Layer Styles */
+    .layer {
+      background: rgba(255, 255, 255, 0.03);
+      border-radius: 20px;
+      padding: 25px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      position: relative;
+    }
+    
+    .layer-title {
+      position: absolute;
+      top: -12px;
+      left: 30px;
+      background: #1a1a2e;
+      padding: 5px 15px;
+      border-radius: 20px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    
+    .layer-content {
+      display: flex;
+      justify-content: center;
+      gap: 30px;
+      flex-wrap: wrap;
+      padding-top: 10px;
+    }
+    
+    /* Component Box Styles */
+    .component {
+      background: linear-gradient(145deg, rgba(255,255,255,0.1), rgba(255,255,255,0.05));
+      border-radius: 15px;
+      padding: 20px;
+      min-width: 180px;
+      text-align: center;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      transition: all 0.3s ease;
+      position: relative;
+    }
+    
+    .component:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 40px rgba(0, 217, 255, 0.2);
+      border-color: rgba(0, 217, 255, 0.3);
+    }
+    
+    .component-icon {
+      font-size: 2.5rem;
+      margin-bottom: 10px;
+    }
+    
+    .component-name {
+      font-weight: 600;
+      margin-bottom: 5px;
+      font-size: 1rem;
+    }
+    
+    .component-tech {
+      font-size: 0.8rem;
+      color: #8892b0;
+    }
+    
+    /* Color Themes */
+    .users { border-color: #00ff88; }
+    .users .layer-title { color: #00ff88; border: 1px solid #00ff88; }
+    .users .component { border-color: rgba(0, 255, 136, 0.3); }
+    
+    .frontend { border-color: #00d9ff; }
+    .frontend .layer-title { color: #00d9ff; border: 1px solid #00d9ff; }
+    .frontend .component { border-color: rgba(0, 217, 255, 0.3); }
+    
+    .backend { border-color: #ff6b6b; }
+    .backend .layer-title { color: #ff6b6b; border: 1px solid #ff6b6b; }
+    .backend .component { border-color: rgba(255, 107, 107, 0.3); }
+    
+    .ai { border-color: #ffd93d; }
+    .ai .layer-title { color: #ffd93d; border: 1px solid #ffd93d; }
+    .ai .component { border-color: rgba(255, 217, 61, 0.3); }
+    
+    .data { border-color: #c084fc; }
+    .data .layer-title { color: #c084fc; border: 1px solid #c084fc; }
+    .data .component { border-color: rgba(192, 132, 252, 0.3); }
+    
+    /* Arrows */
+    .arrows {
+      display: flex;
+      justify-content: center;
+      padding: 10px 0;
+    }
+    
+    .arrow {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      color: #4a5568;
+    }
+    
+    .arrow-line {
+      width: 3px;
+      height: 30px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.3), rgba(255,255,255,0.1));
+      border-radius: 2px;
+    }
+    
+    .arrow-head {
+      width: 0;
+      height: 0;
+      border-left: 8px solid transparent;
+      border-right: 8px solid transparent;
+      border-top: 10px solid rgba(255,255,255,0.3);
+    }
+    
+    .arrow-label {
+      font-size: 0.75rem;
+      color: #8892b0;
+      margin-top: 5px;
+    }
+    
+    /* Flow Section */
+    .flow-section {
+      margin-top: 50px;
+      background: rgba(255, 255, 255, 0.03);
+      border-radius: 20px;
+      padding: 30px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    
+    .flow-title {
+      text-align: center;
+      font-size: 1.5rem;
+      margin-bottom: 30px;
+      color: #00d9ff;
+    }
+    
+    .flow-diagram {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+    
+    .flow-step {
+      background: linear-gradient(145deg, rgba(0, 217, 255, 0.1), rgba(0, 255, 136, 0.05));
+      border: 1px solid rgba(0, 217, 255, 0.3);
+      border-radius: 10px;
+      padding: 15px 20px;
+      text-align: center;
+      min-width: 140px;
+    }
+    
+    .flow-step-num {
+      background: linear-gradient(90deg, #00d9ff, #00ff88);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      font-weight: bold;
+      font-size: 0.8rem;
+    }
+    
+    .flow-step-text {
+      font-size: 0.85rem;
+      margin-top: 5px;
+    }
+    
+    .flow-arrow {
+      color: #00d9ff;
+      font-size: 1.5rem;
+    }
+    
+    /* Tech Stack Grid */
+    .tech-stack {
+      margin-top: 50px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 20px;
+    }
+    
+    .tech-card {
+      background: rgba(255, 255, 255, 0.03);
+      border-radius: 15px;
+      padding: 25px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    
+    .tech-card-title {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 15px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    
+    .tech-list {
+      list-style: none;
+    }
+    
+    .tech-list li {
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      font-size: 0.9rem;
+      color: #8892b0;
+      display: flex;
+      justify-content: space-between;
+    }
+    
+    .tech-list li:last-child {
+      border-bottom: none;
+    }
+    
+    .tech-list .tech-name {
+      color: #fff;
+    }
+    
+    /* Legend */
+    .legend {
+      margin-top: 40px;
+      display: flex;
+      justify-content: center;
+      gap: 30px;
+      flex-wrap: wrap;
+    }
+    
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+    }
+    
+    .legend-color {
+      width: 20px;
+      height: 20px;
+      border-radius: 5px;
+    }
+    
+    .legend-users { background: #00ff88; }
+    .legend-frontend { background: #00d9ff; }
+    .legend-backend { background: #ff6b6b; }
+    .legend-ai { background: #ffd93d; }
+    .legend-data { background: #c084fc; }
+    
+    /* Responsive */
+    @media (max-width: 768px) {
+      h1 { font-size: 1.8rem; }
+      .component { min-width: 140px; padding: 15px; }
+      .component-icon { font-size: 2rem; }
+      .flow-diagram { flex-direction: column; }
+      .flow-arrow { transform: rotate(90deg); }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Smart Education App</h1>
+    <p class="subtitle">System Architecture Diagram</p>
+    
+    <div class="architecture">
+      <!-- Users Layer -->
+      <div class="layer users">
+        <span class="layer-title">Users</span>
+        <div class="layer-content">
+          <div class="component">
+            <div class="component-icon">👨‍🎓</div>
+            <div class="component-name">Students</div>
+            <div class="component-tech">Classes 6-12, JEE</div>
+          </div>
+          <div class="component">
+            <div class="component-icon">👩‍🏫</div>
+            <div class="component-name">Teachers</div>
+            <div class="component-tech">Class Management</div>
+          </div>
+          <div class="component">
+            <div class="component-icon">👨‍💼</div>
+            <div class="component-name">Admins</div>
+            <div class="component-tech">System Administration</div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="arrows">
+        <div class="arrow">
+          <div class="arrow-line"></div>
+          <div class="arrow-head"></div>
+          <div class="arrow-label">HTTPS</div>
+        </div>
+      </div>
+      
+      <!-- Frontend Layer -->
+      <div class="layer frontend">
+        <span class="layer-title">Frontend Layer</span>
+        <div class="layer-content">
+          <div class="component">
+            <div class="component-icon">⚛️</div>
+            <div class="component-name">React App</div>
+            <div class="component-tech">TypeScript</div>
+          </div>
+          <div class="component">
+            <div class="component-icon">🎨</div>
+            <div class="component-name">UI Components</div>
+            <div class="component-tech">Material UI / Tailwind</div>
+          </div>
+          <div class="component">
+            <div class="component-icon">🔄</div>
+            <div class="component-name">State Management</div>
+            <div class="component-tech">React Context / Redux</div>
+          </div>
+          <div class="component">
+            <div class="component-icon">📱</div>
+            <div class="component-name">Responsive Design</div>
+            <div class="component-tech">Mobile-First</div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="arrows">
+        <div class="arrow">
+          <div class="arrow-line"></div>
+          <div class="arrow-head"></div>
+          <div class="arrow-label">REST API / JSON</div>
+        </div>
+      </div>
+      
+      <!-- Backend Layer -->
+      <div class="layer backend">
+        <span class="layer-title">Backend Layer</span>
+        <div class="layer-content">
+          <div class="component">
+            <div class="component-icon">🚀</div>
+            <div class="component-name">FastAPI Server</div>
+            <div class="component-tech">Python 3.11+</div>
+          </div>
+          <div class="component">
+            <div class="component-icon">🔐</div>
+            <div class="component-name">Auth Service</div>
+            <div class="component-tech">JWT / OAuth</div>
+          </div>
+          <div class="component">
+            <div class="component-icon">📚</div>
+            <div class="component-name">Content Service</div>
+            <div class="component-tech">CBSE / ICSE / JEE</div>
+          </div>
+          <div class="component">
+            <div class="component-icon">📝</div>
+            <div class="component-name">Assessment Engine</div>
+            <div class="component-tech">Question Gen & Grading</div>
+          </div>
+          <div class="component">
+            <div class="component-icon">📊</div>
+            <div class="component-name">Analytics Service</div>
+            <div class="component-tech">Progress Tracking</div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="arrows">
+        <div class="arrow">
+          <div class="arrow-line"></div>
+          <div class="arrow-head"></div>
+          <div class="arrow-label">API Calls</div>
+        </div>
+      </div>
+      
+      <!-- AI Layer -->
+      <div class="layer ai">
+        <span class="layer-title">AI Engine Layer</span>
+        <div class="layer-content">
+          <div class="component">
+            <div class="component-icon">🦙</div>
+            <div class="component-name">Ollama Runtime</div>
+            <div class="component-tech">Local LLM Server</div>
+          </div>
+          <div class="component">
+            <div class="component-icon">🧠</div>
+            <div class="component-name">Qwen3:8B Model</div>
+            <div class="component-tech">8B Parameters</div>
+          </div>
+          <div class="component">
+            <div class="component-icon">💬</div>
+            <div class="component-name">Explanation Generator</div>
+            <div class="component-tech">Adaptive Teaching</div>
+          </div>
+          <div class="component">
+            <div class="component-icon">❓</div>
+            <div class="component-name">Question Generator</div>
+            <div class="component-tech">MCQ / T-F / Short</div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="arrows">
+        <div class="arrow">
+          <div class="arrow-line"></div>
+          <div class="arrow-head"></div>
+          <div class="arrow-label">SQL Queries</div>
+        </div>
+      </div>
+      
+      <!-- Data Layer -->
+      <div class="layer data">
+        <span class="layer-title">Data Layer</span>
+        <div class="layer-content">
+          <div class="component">
+            <div class="component-icon">🐘</div>
+            <div class="component-name">PostgreSQL</div>
+            <div class="component-tech">Neon (Cloud)</div>
+          </div>
+          <div class="component">
+            <div class="component-icon">👤</div>
+            <div class="component-name">User Data</div>
+            <div class="component-tech">Profiles & Auth</div>
+          </div>
+          <div class="component">
+            <div class="component-icon">📖</div>
+            <div class="component-name">Content Store</div>
+            <div class="component-tech">Curriculum Data</div>
+          </div>
+          <div class="component">
+            <div class="component-icon">📈</div>
+            <div class="component-name">Progress Data</div>
+            <div class="component-tech">Sessions & Scores</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Data Flow -->
+    <div class="flow-section">
+      <h2 class="flow-title">📍 Learning Flow</h2>
+      <div class="flow-diagram">
+        <div class="flow-step">
+          <div class="flow-step-num">STEP 1</div>
+          <div class="flow-step-text">Student Login</div>
+        </div>
+        <span class="flow-arrow">→</span>
+        <div class="flow-step">
+          <div class="flow-step-num">STEP 2</div>
+          <div class="flow-step-text">Select Topic</div>
+        </div>
+        <span class="flow-arrow">→</span>
+        <div class="flow-step">
+          <div class="flow-step-num">STEP 3</div>
+          <div class="flow-step-text">AI Explains</div>
+        </div>
+        <span class="flow-arrow">→</span>
+        <div class="flow-step">
+          <div class="flow-step-num">STEP 4</div>
+          <div class="flow-step-text">Practice Q&A</div>
+        </div>
+        <span class="flow-arrow">→</span>
+        <div class="flow-step">
+          <div class="flow-step-num">STEP 5</div>
+          <div class="flow-step-text">Assessment</div>
+        </div>
+        <span class="flow-arrow">→</span>
+        <div class="flow-step">
+          <div class="flow-step-num">STEP 6</div>
+          <div class="flow-step-text">Track Progress</div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Tech Stack -->
+    <div class="tech-stack">
+      <div class="tech-card">
+        <div class="tech-card-title">
+          <span style="color: #00d9ff;">⚛️</span> Frontend Stack
+        </div>
+        <ul class="tech-list">
+          <li><span class="tech-name">React</span> v18.x</li>
+          <li><span class="tech-name">TypeScript</span> v5.x</li>
+          <li><span class="tech-name">Vite</span> Build Tool</li>
+          <li><span class="tech-name">Axios</span> HTTP Client</li>
+        </ul>
+      </div>
+      
+      <div class="tech-card">
+        <div class="tech-card-title">
+          <span style="color: #ff6b6b;">🚀</span> Backend Stack
+        </div>
+        <ul class="tech-list">
+          <li><span class="tech-name">FastAPI</span> v0.100+</li>
+          <li><span class="tech-name">Python</span> v3.11+</li>
+          <li><span class="tech-name">Pydantic</span> Validation</li>
+          <li><span class="tech-name">SQLAlchemy</span> ORM</li>
+        </ul>
+      </div>
+      
+      <div class="tech-card">
+        <div class="tech-card-title">
+          <span style="color: #ffd93d;">🧠</span> AI Stack
+        </div>
+        <ul class="tech-list">
+          <li><span class="tech-name">Ollama</span> LLM Runtime</li>
+          <li><span class="tech-name">Qwen3:8B</span> Language Model</li>
+          <li><span class="tech-name">Prompt Engineering</span> Custom</li>
+          <li><span class="tech-name">Local Processing</span> Privacy-First</li>
+        </ul>
+      </div>
+      
+      <div class="tech-card">
+        <div class="tech-card-title">
+          <span style="color: #c084fc;">🗄️</span> Data Stack
+        </div>
+        <ul class="tech-list">
+          <li><span class="tech-name">PostgreSQL</span> v15+</li>
+          <li><span class="tech-name">Neon</span> Serverless DB</li>
+          <li><span class="tech-name">Redis</span> Caching (Future)</li>
+          <li><span class="tech-name">S3</span> File Storage (Future)</li>
+        </ul>
+      </div>
+    </div>
+    
+    <!-- Legend -->
+    <div class="legend">
+      <div class="legend-item">
+        <div class="legend-color legend-users"></div>
+        <span>Users</span>
+      </div>
+      <div class="legend-item">
+        <div class="legend-color legend-frontend"></div>
+        <span>Frontend</span>
+      </div>
+      <div class="legend-item">
+        <div class="legend-color legend-backend"></div>
+        <span>Backend</span>
+      </div>
+      <div class="legend-item">
+        <div class="legend-color legend-ai"></div>
+        <span>AI Engine</span>
+      </div>
+      <div class="legend-item">
+        <div class="legend-color legend-data"></div>
+        <span>Data Layer</span>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

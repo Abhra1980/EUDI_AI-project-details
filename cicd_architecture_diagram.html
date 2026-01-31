@@ -1,0 +1,1518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CI/CD Architecture - Hostinger Deployment</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #0f0f23 0%, #1a1a3e 50%, #0d1526 100%);
+      min-height: 100vh;
+      padding: 40px 20px;
+      color: #e0e0e0;
+    }
+    
+    .container {
+      max-width: 1600px;
+      margin: 0 auto;
+    }
+    
+    h1 {
+      text-align: center;
+      font-size: 2.5rem;
+      margin-bottom: 10px;
+      background: linear-gradient(90deg, #ff6b35, #f7931e, #ffcc00);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    
+    .subtitle {
+      text-align: center;
+      color: #8892b0;
+      margin-bottom: 50px;
+      font-size: 1.1rem;
+    }
+    
+    /* Pipeline Overview */
+    .pipeline-overview {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 15px;
+      margin-bottom: 50px;
+      padding: 30px;
+      background: rgba(255, 255, 255, 0.02);
+      border-radius: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    
+    .pipeline-step {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+      background: linear-gradient(145deg, rgba(255,255,255,0.05), rgba(255,255,255,0.02));
+      border-radius: 15px;
+      min-width: 120px;
+      transition: all 0.3s;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    
+    .pipeline-step:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 30px rgba(255, 107, 53, 0.2);
+    }
+    
+    .pipeline-step.active {
+      border-color: #ff6b35;
+      box-shadow: 0 0 20px rgba(255, 107, 53, 0.3);
+    }
+    
+    .step-icon {
+      font-size: 2.5rem;
+      margin-bottom: 10px;
+    }
+    
+    .step-name {
+      font-weight: 600;
+      font-size: 0.9rem;
+      text-align: center;
+    }
+    
+    .step-arrow {
+      font-size: 1.5rem;
+      color: #ff6b35;
+    }
+    
+    /* Section Styles */
+    .section-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+      gap: 30px;
+      margin-bottom: 40px;
+    }
+    
+    @media (max-width: 960px) {
+      .section-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    
+    .section {
+      background: rgba(255, 255, 255, 0.03);
+      border-radius: 20px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    
+    .section-header {
+      padding: 20px 25px;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    
+    .section-header.source { background: linear-gradient(90deg, rgba(36, 41, 46, 0.8), transparent); }
+    .section-header.build { background: linear-gradient(90deg, rgba(33, 150, 243, 0.2), transparent); }
+    .section-header.test { background: linear-gradient(90deg, rgba(156, 39, 176, 0.2), transparent); }
+    .section-header.deploy { background: linear-gradient(90deg, rgba(255, 107, 53, 0.2), transparent); }
+    .section-header.hostinger { background: linear-gradient(90deg, rgba(103, 58, 183, 0.2), transparent); }
+    .section-header.monitor { background: linear-gradient(90deg, rgba(76, 175, 80, 0.2), transparent); }
+    
+    .section-icon {
+      font-size: 2rem;
+    }
+    
+    .section-title {
+      font-size: 1.3rem;
+      font-weight: 600;
+      color: #fff;
+    }
+    
+    .section-badge {
+      margin-left: auto;
+      padding: 5px 15px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    
+    .badge-github { background: #24292e; color: #fff; }
+    .badge-actions { background: #2088ff; color: #fff; }
+    .badge-test { background: #9c27b0; color: #fff; }
+    .badge-deploy { background: #ff6b35; color: #fff; }
+    .badge-hostinger { background: #673ab7; color: #fff; }
+    .badge-monitor { background: #4caf50; color: #fff; }
+    
+    .section-content {
+      padding: 25px;
+    }
+    
+    /* Flow Items */
+    .flow-list {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+    
+    .flow-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 15px;
+      padding: 15px;
+      background: rgba(255, 255, 255, 0.03);
+      border-radius: 12px;
+      border-left: 4px solid #30363d;
+      transition: all 0.3s;
+    }
+    
+    .flow-item:hover {
+      background: rgba(255, 255, 255, 0.06);
+    }
+    
+    .flow-item.github { border-left-color: #24292e; }
+    .flow-item.action { border-left-color: #2088ff; }
+    .flow-item.test { border-left-color: #9c27b0; }
+    .flow-item.docker { border-left-color: #2496ed; }
+    .flow-item.deploy { border-left-color: #ff6b35; }
+    .flow-item.hostinger { border-left-color: #673ab7; }
+    .flow-item.success { border-left-color: #4caf50; }
+    .flow-item.warning { border-left-color: #ff9800; }
+    
+    .flow-icon {
+      font-size: 1.5rem;
+      min-width: 40px;
+      text-align: center;
+    }
+    
+    .flow-content {
+      flex: 1;
+    }
+    
+    .flow-title {
+      font-weight: 600;
+      color: #fff;
+      margin-bottom: 5px;
+      font-size: 0.95rem;
+    }
+    
+    .flow-desc {
+      font-size: 0.85rem;
+      color: #8892b0;
+      line-height: 1.5;
+    }
+    
+    .flow-code {
+      margin-top: 10px;
+      padding: 10px 15px;
+      background: #0d1117;
+      border-radius: 8px;
+      font-family: 'Fira Code', monospace;
+      font-size: 0.8rem;
+      color: #79c0ff;
+      overflow-x: auto;
+    }
+    
+    /* Full Width Section */
+    .full-width {
+      grid-column: 1 / -1;
+    }
+    
+    /* Architecture Diagram */
+    .architecture-diagram {
+      padding: 30px;
+      background: rgba(0, 0, 0, 0.3);
+      border-radius: 15px;
+      overflow-x: auto;
+    }
+    
+    .arch-flow {
+      display: flex;
+      align-items: stretch;
+      justify-content: space-between;
+      min-width: 1200px;
+      gap: 20px;
+    }
+    
+    .arch-column {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+    
+    .arch-header {
+      text-align: center;
+      padding: 15px;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    
+    .arch-header.dev { color: #61dafb; border-bottom: 3px solid #61dafb; }
+    .arch-header.ci { color: #2088ff; border-bottom: 3px solid #2088ff; }
+    .arch-header.cd { color: #ff6b35; border-bottom: 3px solid #ff6b35; }
+    .arch-header.prod { color: #673ab7; border-bottom: 3px solid #673ab7; }
+    
+    .arch-box {
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 12px;
+      padding: 15px;
+      text-align: center;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      transition: all 0.3s;
+    }
+    
+    .arch-box:hover {
+      transform: scale(1.02);
+      border-color: rgba(255, 255, 255, 0.3);
+    }
+    
+    .arch-box-icon {
+      font-size: 2rem;
+      margin-bottom: 8px;
+    }
+    
+    .arch-box-title {
+      font-weight: 600;
+      font-size: 0.9rem;
+      margin-bottom: 5px;
+    }
+    
+    .arch-box-desc {
+      font-size: 0.75rem;
+      color: #8892b0;
+    }
+    
+    .arch-arrow {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      color: #ff6b35;
+      min-width: 50px;
+    }
+    
+    /* YAML Config Section */
+    .yaml-container {
+      background: #0d1117;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid #30363d;
+    }
+    
+    .yaml-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 20px;
+      background: #161b22;
+      border-bottom: 1px solid #30363d;
+    }
+    
+    .yaml-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+    }
+    
+    .yaml-dot.red { background: #ff5f56; }
+    .yaml-dot.yellow { background: #ffbd2e; }
+    .yaml-dot.green { background: #27c93f; }
+    
+    .yaml-filename {
+      margin-left: 10px;
+      font-family: monospace;
+      font-size: 0.85rem;
+      color: #8b949e;
+    }
+    
+    .yaml-content {
+      padding: 20px;
+      font-family: 'Fira Code', 'Consolas', monospace;
+      font-size: 0.8rem;
+      line-height: 1.6;
+      overflow-x: auto;
+      max-height: 500px;
+      overflow-y: auto;
+    }
+    
+    .yaml-content .comment { color: #6a737d; }
+    .yaml-content .key { color: #79c0ff; }
+    .yaml-content .string { color: #a5d6ff; }
+    .yaml-content .value { color: #7ee787; }
+    .yaml-content .bool { color: #ff7b72; }
+    
+    /* Hostinger Config */
+    .hostinger-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 20px;
+    }
+    
+    .hostinger-card {
+      background: rgba(103, 58, 183, 0.1);
+      border: 1px solid rgba(103, 58, 183, 0.3);
+      border-radius: 15px;
+      padding: 20px;
+      transition: all 0.3s;
+    }
+    
+    .hostinger-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 30px rgba(103, 58, 183, 0.2);
+    }
+    
+    .hostinger-card-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 15px;
+    }
+    
+    .hostinger-card-icon {
+      font-size: 1.8rem;
+    }
+    
+    .hostinger-card-title {
+      font-weight: 600;
+      color: #fff;
+    }
+    
+    .hostinger-card-list {
+      list-style: none;
+    }
+    
+    .hostinger-card-list li {
+      padding: 8px 0;
+      font-size: 0.85rem;
+      color: #b0b0b0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .hostinger-card-list li:last-child {
+      border-bottom: none;
+    }
+    
+    .hostinger-card-list .check {
+      color: #4caf50;
+    }
+    
+    /* Environment Variables */
+    .env-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    
+    .env-table th {
+      background: rgba(255, 255, 255, 0.05);
+      padding: 12px 15px;
+      text-align: left;
+      font-weight: 600;
+      color: #fff;
+      font-size: 0.85rem;
+    }
+    
+    .env-table td {
+      padding: 12px 15px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      font-size: 0.85rem;
+    }
+    
+    .env-table tr:hover td {
+      background: rgba(255, 255, 255, 0.02);
+    }
+    
+    .env-name {
+      font-family: monospace;
+      color: #79c0ff;
+    }
+    
+    .env-value {
+      font-family: monospace;
+      color: #7ee787;
+    }
+    
+    .env-desc {
+      color: #8892b0;
+    }
+    
+    /* Status Badges */
+    .status-grid {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 20px;
+    }
+    
+    .status-badge {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 20px;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 30px;
+      font-size: 0.85rem;
+    }
+    
+    .status-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      animation: pulse 2s infinite;
+    }
+    
+    .status-dot.green { background: #4caf50; }
+    .status-dot.blue { background: #2196f3; }
+    .status-dot.orange { background: #ff9800; }
+    
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+    
+    /* Deployment Steps */
+    .deploy-timeline {
+      position: relative;
+      padding-left: 30px;
+    }
+    
+    .deploy-timeline::before {
+      content: '';
+      position: absolute;
+      left: 10px;
+      top: 0;
+      bottom: 0;
+      width: 3px;
+      background: linear-gradient(180deg, #ff6b35, #673ab7);
+      border-radius: 3px;
+    }
+    
+    .timeline-item {
+      position: relative;
+      padding: 15px 20px;
+      margin-bottom: 15px;
+      background: rgba(255, 255, 255, 0.03);
+      border-radius: 12px;
+      margin-left: 20px;
+    }
+    
+    .timeline-item::before {
+      content: '';
+      position: absolute;
+      left: -27px;
+      top: 20px;
+      width: 14px;
+      height: 14px;
+      background: #ff6b35;
+      border-radius: 50%;
+      border: 3px solid #0f0f23;
+    }
+    
+    .timeline-item:nth-child(even)::before {
+      background: #673ab7;
+    }
+    
+    .timeline-title {
+      font-weight: 600;
+      color: #fff;
+      margin-bottom: 5px;
+    }
+    
+    .timeline-desc {
+      font-size: 0.85rem;
+      color: #8892b0;
+    }
+    
+    /* Legend */
+    .legend {
+      display: flex;
+      justify-content: center;
+      gap: 30px;
+      flex-wrap: wrap;
+      padding: 25px;
+      background: rgba(255, 255, 255, 0.02);
+      border-radius: 15px;
+      margin-top: 30px;
+    }
+    
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.85rem;
+    }
+    
+    .legend-color {
+      width: 20px;
+      height: 20px;
+      border-radius: 5px;
+    }
+    
+    .legend-github { background: #24292e; }
+    .legend-actions { background: #2088ff; }
+    .legend-docker { background: #2496ed; }
+    .legend-hostinger { background: #673ab7; }
+    .legend-success { background: #4caf50; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🚀 CI/CD Pipeline Architecture</h1>
+    <p class="subtitle">Smart Education App - Automated Deployment to Hostinger</p>
+    
+    <!-- Pipeline Overview -->
+    <div class="pipeline-overview">
+      <div class="pipeline-step">
+        <span class="step-icon">👨‍💻</span>
+        <span class="step-name">Code Push</span>
+      </div>
+      <span class="step-arrow">→</span>
+      <div class="pipeline-step">
+        <span class="step-icon">🐙</span>
+        <span class="step-name">GitHub</span>
+      </div>
+      <span class="step-arrow">→</span>
+      <div class="pipeline-step active">
+        <span class="step-icon">⚡</span>
+        <span class="step-name">Actions</span>
+      </div>
+      <span class="step-arrow">→</span>
+      <div class="pipeline-step">
+        <span class="step-icon">🧪</span>
+        <span class="step-name">Test</span>
+      </div>
+      <span class="step-arrow">→</span>
+      <div class="pipeline-step">
+        <span class="step-icon">🏗️</span>
+        <span class="step-name">Build</span>
+      </div>
+      <span class="step-arrow">→</span>
+      <div class="pipeline-step">
+        <span class="step-icon">🐳</span>
+        <span class="step-name">Docker</span>
+      </div>
+      <span class="step-arrow">→</span>
+      <div class="pipeline-step">
+        <span class="step-icon">📦</span>
+        <span class="step-name">Deploy</span>
+      </div>
+      <span class="step-arrow">→</span>
+      <div class="pipeline-step">
+        <span class="step-icon">🌐</span>
+        <span class="step-name">Hostinger</span>
+      </div>
+      <span class="step-arrow">→</span>
+      <div class="pipeline-step">
+        <span class="step-icon">✅</span>
+        <span class="step-name">Live!</span>
+      </div>
+    </div>
+    
+    <!-- Architecture Diagram -->
+    <div class="section full-width" style="margin-bottom: 40px;">
+      <div class="section-header deploy">
+        <span class="section-icon">🏗️</span>
+        <span class="section-title">Complete CI/CD Architecture</span>
+        <span class="section-badge badge-deploy">FULL PIPELINE</span>
+      </div>
+      <div class="section-content">
+        <div class="architecture-diagram">
+          <div class="arch-flow">
+            <!-- Development -->
+            <div class="arch-column">
+              <div class="arch-header dev">Development</div>
+              <div class="arch-box">
+                <div class="arch-box-icon">👨‍💻</div>
+                <div class="arch-box-title">Local Dev</div>
+                <div class="arch-box-desc">VS Code / IDE</div>
+              </div>
+              <div class="arch-box">
+                <div class="arch-box-icon">🔀</div>
+                <div class="arch-box-title">Git Commit</div>
+                <div class="arch-box-desc">Feature Branch</div>
+              </div>
+              <div class="arch-box">
+                <div class="arch-box-icon">📤</div>
+                <div class="arch-box-title">Push to GitHub</div>
+                <div class="arch-box-desc">Pull Request</div>
+              </div>
+            </div>
+            
+            <div class="arch-arrow">➜</div>
+            
+            <!-- CI Pipeline -->
+            <div class="arch-column">
+              <div class="arch-header ci">Continuous Integration</div>
+              <div class="arch-box">
+                <div class="arch-box-icon">🐙</div>
+                <div class="arch-box-title">GitHub Repository</div>
+                <div class="arch-box-desc">Source Control</div>
+              </div>
+              <div class="arch-box">
+                <div class="arch-box-icon">⚡</div>
+                <div class="arch-box-title">GitHub Actions</div>
+                <div class="arch-box-desc">Workflow Trigger</div>
+              </div>
+              <div class="arch-box">
+                <div class="arch-box-icon">🧪</div>
+                <div class="arch-box-title">Run Tests</div>
+                <div class="arch-box-desc">pytest + Jest</div>
+              </div>
+              <div class="arch-box">
+                <div class="arch-box-icon">🔍</div>
+                <div class="arch-box-title">Code Quality</div>
+                <div class="arch-box-desc">Lint + Security</div>
+              </div>
+            </div>
+            
+            <div class="arch-arrow">➜</div>
+            
+            <!-- CD Pipeline -->
+            <div class="arch-column">
+              <div class="arch-header cd">Continuous Deployment</div>
+              <div class="arch-box">
+                <div class="arch-box-icon">🏗️</div>
+                <div class="arch-box-title">Build Frontend</div>
+                <div class="arch-box-desc">npm run build</div>
+              </div>
+              <div class="arch-box">
+                <div class="arch-box-icon">🐳</div>
+                <div class="arch-box-title">Docker Build</div>
+                <div class="arch-box-desc">Backend Image</div>
+              </div>
+              <div class="arch-box">
+                <div class="arch-box-icon">📦</div>
+                <div class="arch-box-title">Push to Registry</div>
+                <div class="arch-box-desc">Docker Hub</div>
+              </div>
+              <div class="arch-box">
+                <div class="arch-box-icon">🚀</div>
+                <div class="arch-box-title">Deploy via SSH</div>
+                <div class="arch-box-desc">rsync + scripts</div>
+              </div>
+            </div>
+            
+            <div class="arch-arrow">➜</div>
+            
+            <!-- Production -->
+            <div class="arch-column">
+              <div class="arch-header prod">Production (Hostinger)</div>
+              <div class="arch-box">
+                <div class="arch-box-icon">🌐</div>
+                <div class="arch-box-title">Hostinger VPS</div>
+                <div class="arch-box-desc">Ubuntu Server</div>
+              </div>
+              <div class="arch-box">
+                <div class="arch-box-icon">🔄</div>
+                <div class="arch-box-title">Nginx Reverse Proxy</div>
+                <div class="arch-box-desc">Load Balancer</div>
+              </div>
+              <div class="arch-box">
+                <div class="arch-box-icon">⚛️</div>
+                <div class="arch-box-title">React Frontend</div>
+                <div class="arch-box-desc">Static Files</div>
+              </div>
+              <div class="arch-box">
+                <div class="arch-box-icon">🐍</div>
+                <div class="arch-box-title">FastAPI Backend</div>
+                <div class="arch-box-desc">Gunicorn + Uvicorn</div>
+              </div>
+              <div class="arch-box">
+                <div class="arch-box-icon">🦙</div>
+                <div class="arch-box-title">Ollama AI</div>
+                <div class="arch-box-desc">Qwen3:8B</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="section-grid">
+      <!-- Source Control -->
+      <div class="section">
+        <div class="section-header source">
+          <span class="section-icon">🐙</span>
+          <span class="section-title">Source Control</span>
+          <span class="section-badge badge-github">GitHub</span>
+        </div>
+        <div class="section-content">
+          <div class="flow-list">
+            <div class="flow-item github">
+              <span class="flow-icon">📁</span>
+              <div class="flow-content">
+                <div class="flow-title">Repository Structure</div>
+                <div class="flow-desc">Monorepo with backend/ and frontend/ directories</div>
+                <div class="flow-code">github.com/your-org/education-app</div>
+              </div>
+            </div>
+            <div class="flow-item github">
+              <span class="flow-icon">🌿</span>
+              <div class="flow-content">
+                <div class="flow-title">Branch Strategy</div>
+                <div class="flow-desc">GitFlow: main → develop → feature branches</div>
+                <div class="flow-code">main (prod) | staging | develop | feature/*</div>
+              </div>
+            </div>
+            <div class="flow-item github">
+              <span class="flow-icon">🔒</span>
+              <div class="flow-content">
+                <div class="flow-title">Branch Protection</div>
+                <div class="flow-desc">Required reviews, status checks, no force push</div>
+              </div>
+            </div>
+            <div class="flow-item github">
+              <span class="flow-icon">🏷️</span>
+              <div class="flow-content">
+                <div class="flow-title">Release Tags</div>
+                <div class="flow-desc">Semantic versioning for production releases</div>
+                <div class="flow-code">v1.0.0, v1.1.0, v2.0.0</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- CI Pipeline -->
+      <div class="section">
+        <div class="section-header build">
+          <span class="section-icon">⚡</span>
+          <span class="section-title">CI Pipeline</span>
+          <span class="section-badge badge-actions">GitHub Actions</span>
+        </div>
+        <div class="section-content">
+          <div class="flow-list">
+            <div class="flow-item action">
+              <span class="flow-icon">🎯</span>
+              <div class="flow-content">
+                <div class="flow-title">Trigger Events</div>
+                <div class="flow-desc">Push to main/develop, Pull Request, Manual dispatch</div>
+                <div class="flow-code">on: [push, pull_request, workflow_dispatch]</div>
+              </div>
+            </div>
+            <div class="flow-item action">
+              <span class="flow-icon">📥</span>
+              <div class="flow-content">
+                <div class="flow-title">Checkout Code</div>
+                <div class="flow-desc">Clone repository with full history</div>
+                <div class="flow-code">actions/checkout@v4</div>
+              </div>
+            </div>
+            <div class="flow-item action">
+              <span class="flow-icon">🐍</span>
+              <div class="flow-content">
+                <div class="flow-title">Setup Python</div>
+                <div class="flow-desc">Install Python 3.11+ and dependencies</div>
+                <div class="flow-code">actions/setup-python@v5</div>
+              </div>
+            </div>
+            <div class="flow-item action">
+              <span class="flow-icon">📦</span>
+              <div class="flow-content">
+                <div class="flow-title">Setup Node.js</div>
+                <div class="flow-desc">Install Node 20.x and npm packages</div>
+                <div class="flow-code">actions/setup-node@v4</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Testing -->
+      <div class="section">
+        <div class="section-header test">
+          <span class="section-icon">🧪</span>
+          <span class="section-title">Testing & Quality</span>
+          <span class="section-badge badge-test">Automated</span>
+        </div>
+        <div class="section-content">
+          <div class="flow-list">
+            <div class="flow-item test">
+              <span class="flow-icon">🐍</span>
+              <div class="flow-content">
+                <div class="flow-title">Backend Tests</div>
+                <div class="flow-desc">pytest with coverage report</div>
+                <div class="flow-code">pytest --cov=app --cov-report=xml</div>
+              </div>
+            </div>
+            <div class="flow-item test">
+              <span class="flow-icon">⚛️</span>
+              <div class="flow-content">
+                <div class="flow-title">Frontend Tests</div>
+                <div class="flow-desc">Jest + React Testing Library</div>
+                <div class="flow-code">npm run test -- --coverage</div>
+              </div>
+            </div>
+            <div class="flow-item test">
+              <span class="flow-icon">🔍</span>
+              <div class="flow-content">
+                <div class="flow-title">Linting</div>
+                <div class="flow-desc">ESLint, Prettier, Flake8, Black</div>
+                <div class="flow-code">npm run lint && flake8 app/</div>
+              </div>
+            </div>
+            <div class="flow-item test">
+              <span class="flow-icon">🛡️</span>
+              <div class="flow-content">
+                <div class="flow-title">Security Scan</div>
+                <div class="flow-desc">Dependency vulnerability check</div>
+                <div class="flow-code">npm audit && safety check</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Build & Deploy -->
+      <div class="section">
+        <div class="section-header deploy">
+          <span class="section-icon">🏗️</span>
+          <span class="section-title">Build & Deploy</span>
+          <span class="section-badge badge-deploy">CD Pipeline</span>
+        </div>
+        <div class="section-content">
+          <div class="flow-list">
+            <div class="flow-item deploy">
+              <span class="flow-icon">⚛️</span>
+              <div class="flow-content">
+                <div class="flow-title">Build Frontend</div>
+                <div class="flow-desc">Create optimized production build</div>
+                <div class="flow-code">cd frontend && npm run build</div>
+              </div>
+            </div>
+            <div class="flow-item docker">
+              <span class="flow-icon">🐳</span>
+              <div class="flow-content">
+                <div class="flow-title">Build Docker Image</div>
+                <div class="flow-desc">Multi-stage build for backend</div>
+                <div class="flow-code">docker build -t eduapp-backend:$TAG .</div>
+              </div>
+            </div>
+            <div class="flow-item docker">
+              <span class="flow-icon">📤</span>
+              <div class="flow-content">
+                <div class="flow-title">Push to Registry</div>
+                <div class="flow-desc">Upload image to Docker Hub</div>
+                <div class="flow-code">docker push youruser/eduapp-backend:$TAG</div>
+              </div>
+            </div>
+            <div class="flow-item deploy">
+              <span class="flow-icon">🚀</span>
+              <div class="flow-content">
+                <div class="flow-title">Deploy to Hostinger</div>
+                <div class="flow-desc">SSH deployment with rsync</div>
+                <div class="flow-code">rsync -avz ./dist/ user@hostinger:/var/www/</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- GitHub Actions Workflow -->
+    <div class="section full-width" style="margin-bottom: 40px;">
+      <div class="section-header build">
+        <span class="section-icon">📄</span>
+        <span class="section-title">GitHub Actions Workflow</span>
+        <span class="section-badge badge-actions">.github/workflows/deploy.yml</span>
+      </div>
+      <div class="section-content">
+        <div class="yaml-container">
+          <div class="yaml-header">
+            <span class="yaml-dot red"></span>
+            <span class="yaml-dot yellow"></span>
+            <span class="yaml-dot green"></span>
+            <span class="yaml-filename">deploy.yml</span>
+          </div>
+          <div class="yaml-content">
+<span class="key">name:</span> <span class="string">CI/CD Pipeline - Hostinger Deployment</span>
+
+<span class="key">on:</span>
+  <span class="key">push:</span>
+    <span class="key">branches:</span> [<span class="string">main</span>, <span class="string">develop</span>]
+  <span class="key">pull_request:</span>
+    <span class="key">branches:</span> [<span class="string">main</span>]
+  <span class="key">workflow_dispatch:</span>
+
+<span class="key">env:</span>
+  <span class="key">DOCKER_IMAGE:</span> <span class="string">youruser/eduapp-backend</span>
+  <span class="key">NODE_VERSION:</span> <span class="string">'20.x'</span>
+  <span class="key">PYTHON_VERSION:</span> <span class="string">'3.11'</span>
+
+<span class="key">jobs:</span>
+  <span class="comment"># ==================== TEST JOB ====================</span>
+  <span class="key">test:</span>
+    <span class="key">name:</span> <span class="string">🧪 Run Tests</span>
+    <span class="key">runs-on:</span> <span class="string">ubuntu-latest</span>
+    <span class="key">steps:</span>
+      - <span class="key">name:</span> <span class="string">📥 Checkout code</span>
+        <span class="key">uses:</span> <span class="string">actions/checkout@v4</span>
+
+      - <span class="key">name:</span> <span class="string">🐍 Setup Python</span>
+        <span class="key">uses:</span> <span class="string">actions/setup-python@v5</span>
+        <span class="key">with:</span>
+          <span class="key">python-version:</span> <span class="string">${{ env.PYTHON_VERSION }}</span>
+          <span class="key">cache:</span> <span class="string">'pip'</span>
+
+      - <span class="key">name:</span> <span class="string">📦 Setup Node.js</span>
+        <span class="key">uses:</span> <span class="string">actions/setup-node@v4</span>
+        <span class="key">with:</span>
+          <span class="key">node-version:</span> <span class="string">${{ env.NODE_VERSION }}</span>
+          <span class="key">cache:</span> <span class="string">'npm'</span>
+          <span class="key">cache-dependency-path:</span> <span class="string">frontend/package-lock.json</span>
+
+      - <span class="key">name:</span> <span class="string">📥 Install Backend Dependencies</span>
+        <span class="key">run:</span> |
+          <span class="value">cd backend</span>
+          <span class="value">pip install -r requirements.txt</span>
+          <span class="value">pip install pytest pytest-cov flake8</span>
+
+      - <span class="key">name:</span> <span class="string">📥 Install Frontend Dependencies</span>
+        <span class="key">run:</span> |
+          <span class="value">cd frontend</span>
+          <span class="value">npm ci</span>
+
+      - <span class="key">name:</span> <span class="string">🔍 Lint Backend</span>
+        <span class="key">run:</span> |
+          <span class="value">cd backend</span>
+          <span class="value">flake8 app/ --max-line-length=100</span>
+
+      - <span class="key">name:</span> <span class="string">🔍 Lint Frontend</span>
+        <span class="key">run:</span> |
+          <span class="value">cd frontend</span>
+          <span class="value">npm run lint</span>
+
+      - <span class="key">name:</span> <span class="string">🧪 Run Backend Tests</span>
+        <span class="key">run:</span> |
+          <span class="value">cd backend</span>
+          <span class="value">pytest --cov=app --cov-report=xml -v</span>
+
+      - <span class="key">name:</span> <span class="string">🧪 Run Frontend Tests</span>
+        <span class="key">run:</span> |
+          <span class="value">cd frontend</span>
+          <span class="value">npm run test -- --coverage --watchAll=false</span>
+
+  <span class="comment"># ==================== BUILD JOB ====================</span>
+  <span class="key">build:</span>
+    <span class="key">name:</span> <span class="string">🏗️ Build Application</span>
+    <span class="key">runs-on:</span> <span class="string">ubuntu-latest</span>
+    <span class="key">needs:</span> <span class="string">test</span>
+    <span class="key">steps:</span>
+      - <span class="key">name:</span> <span class="string">📥 Checkout code</span>
+        <span class="key">uses:</span> <span class="string">actions/checkout@v4</span>
+
+      - <span class="key">name:</span> <span class="string">📦 Setup Node.js</span>
+        <span class="key">uses:</span> <span class="string">actions/setup-node@v4</span>
+        <span class="key">with:</span>
+          <span class="key">node-version:</span> <span class="string">${{ env.NODE_VERSION }}</span>
+
+      - <span class="key">name:</span> <span class="string">📥 Install Frontend Dependencies</span>
+        <span class="key">run:</span> |
+          <span class="value">cd frontend</span>
+          <span class="value">npm ci</span>
+
+      - <span class="key">name:</span> <span class="string">🏗️ Build Frontend</span>
+        <span class="key">run:</span> |
+          <span class="value">cd frontend</span>
+          <span class="value">npm run build</span>
+        <span class="key">env:</span>
+          <span class="key">VITE_API_URL:</span> <span class="string">${{ secrets.API_URL }}</span>
+
+      - <span class="key">name:</span> <span class="string">📤 Upload Frontend Artifact</span>
+        <span class="key">uses:</span> <span class="string">actions/upload-artifact@v4</span>
+        <span class="key">with:</span>
+          <span class="key">name:</span> <span class="string">frontend-build</span>
+          <span class="key">path:</span> <span class="string">frontend/dist</span>
+
+      - <span class="key">name:</span> <span class="string">🐳 Set up Docker Buildx</span>
+        <span class="key">uses:</span> <span class="string">docker/setup-buildx-action@v3</span>
+
+      - <span class="key">name:</span> <span class="string">🔐 Login to Docker Hub</span>
+        <span class="key">uses:</span> <span class="string">docker/login-action@v3</span>
+        <span class="key">with:</span>
+          <span class="key">username:</span> <span class="string">${{ secrets.DOCKER_USERNAME }}</span>
+          <span class="key">password:</span> <span class="string">${{ secrets.DOCKER_PASSWORD }}</span>
+
+      - <span class="key">name:</span> <span class="string">🐳 Build and Push Docker Image</span>
+        <span class="key">uses:</span> <span class="string">docker/build-push-action@v5</span>
+        <span class="key">with:</span>
+          <span class="key">context:</span> <span class="string">./backend</span>
+          <span class="key">push:</span> <span class="bool">true</span>
+          <span class="key">tags:</span> |
+            <span class="string">${{ env.DOCKER_IMAGE }}:latest</span>
+            <span class="string">${{ env.DOCKER_IMAGE }}:${{ github.sha }}</span>
+
+  <span class="comment"># ==================== DEPLOY JOB ====================</span>
+  <span class="key">deploy:</span>
+    <span class="key">name:</span> <span class="string">🚀 Deploy to Hostinger</span>
+    <span class="key">runs-on:</span> <span class="string">ubuntu-latest</span>
+    <span class="key">needs:</span> <span class="string">build</span>
+    <span class="key">if:</span> <span class="string">github.ref == 'refs/heads/main'</span>
+    <span class="key">steps:</span>
+      - <span class="key">name:</span> <span class="string">📥 Download Frontend Artifact</span>
+        <span class="key">uses:</span> <span class="string">actions/download-artifact@v4</span>
+        <span class="key">with:</span>
+          <span class="key">name:</span> <span class="string">frontend-build</span>
+          <span class="key">path:</span> <span class="string">./dist</span>
+
+      - <span class="key">name:</span> <span class="string">🔐 Setup SSH Key</span>
+        <span class="key">run:</span> |
+          <span class="value">mkdir -p ~/.ssh</span>
+          <span class="value">echo "${{ secrets.SSH_PRIVATE_KEY }}" > ~/.ssh/id_rsa</span>
+          <span class="value">chmod 600 ~/.ssh/id_rsa</span>
+          <span class="value">ssh-keyscan -H ${{ secrets.HOSTINGER_HOST }} >> ~/.ssh/known_hosts</span>
+
+      - <span class="key">name:</span> <span class="string">📤 Deploy Frontend to Hostinger</span>
+        <span class="key">run:</span> |
+          <span class="value">rsync -avz --delete ./dist/ \</span>
+            <span class="value">${{ secrets.HOSTINGER_USER }}@${{ secrets.HOSTINGER_HOST }}:/var/www/eduapp/frontend/</span>
+
+      - <span class="key">name:</span> <span class="string">🐳 Deploy Backend Container</span>
+        <span class="key">run:</span> |
+          <span class="value">ssh ${{ secrets.HOSTINGER_USER }}@${{ secrets.HOSTINGER_HOST }} << 'EOF'</span>
+            <span class="value">cd /var/www/eduapp</span>
+            <span class="value">docker pull ${{ env.DOCKER_IMAGE }}:latest</span>
+            <span class="value">docker-compose down</span>
+            <span class="value">docker-compose up -d</span>
+            <span class="value">docker system prune -f</span>
+          <span class="value">EOF</span>
+
+      - <span class="key">name:</span> <span class="string">🔄 Reload Nginx</span>
+        <span class="key">run:</span> |
+          <span class="value">ssh ${{ secrets.HOSTINGER_USER }}@${{ secrets.HOSTINGER_HOST }} \</span>
+            <span class="value">"sudo nginx -t && sudo systemctl reload nginx"</span>
+
+      - <span class="key">name:</span> <span class="string">✅ Health Check</span>
+        <span class="key">run:</span> |
+          <span class="value">sleep 10</span>
+          <span class="value">curl -f https://${{ secrets.DOMAIN }}/api/health || exit 1</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Hostinger Configuration -->
+    <div class="section full-width" style="margin-bottom: 40px;">
+      <div class="section-header hostinger">
+        <span class="section-icon">🌐</span>
+        <span class="section-title">Hostinger VPS Configuration</span>
+        <span class="section-badge badge-hostinger">Production Server</span>
+      </div>
+      <div class="section-content">
+        <div class="hostinger-grid">
+          <div class="hostinger-card">
+            <div class="hostinger-card-header">
+              <span class="hostinger-card-icon">💻</span>
+              <span class="hostinger-card-title">VPS Specifications</span>
+            </div>
+            <ul class="hostinger-card-list">
+              <li><span class="check">✓</span> Ubuntu 22.04 LTS</li>
+              <li><span class="check">✓</span> 4 vCPU Cores</li>
+              <li><span class="check">✓</span> 8 GB RAM (for Ollama)</li>
+              <li><span class="check">✓</span> 200 GB NVMe SSD</li>
+              <li><span class="check">✓</span> 4 TB Bandwidth</li>
+              <li><span class="check">✓</span> Dedicated IPv4</li>
+            </ul>
+          </div>
+          
+          <div class="hostinger-card">
+            <div class="hostinger-card-header">
+              <span class="hostinger-card-icon">🔧</span>
+              <span class="hostinger-card-title">Server Software</span>
+            </div>
+            <ul class="hostinger-card-list">
+              <li><span class="check">✓</span> Nginx 1.24+</li>
+              <li><span class="check">✓</span> Docker 24.0+</li>
+              <li><span class="check">✓</span> Docker Compose v2</li>
+              <li><span class="check">✓</span> Python 3.11+</li>
+              <li><span class="check">✓</span> Node.js 20.x</li>
+              <li><span class="check">✓</span> Ollama Runtime</li>
+            </ul>
+          </div>
+          
+          <div class="hostinger-card">
+            <div class="hostinger-card-header">
+              <span class="hostinger-card-icon">🔒</span>
+              <span class="hostinger-card-title">Security Setup</span>
+            </div>
+            <ul class="hostinger-card-list">
+              <li><span class="check">✓</span> SSL/TLS (Let's Encrypt)</li>
+              <li><span class="check">✓</span> UFW Firewall</li>
+              <li><span class="check">✓</span> Fail2Ban</li>
+              <li><span class="check">✓</span> SSH Key Auth Only</li>
+              <li><span class="check">✓</span> Non-root Deploy User</li>
+              <li><span class="check">✓</span> Automatic Updates</li>
+            </ul>
+          </div>
+          
+          <div class="hostinger-card">
+            <div class="hostinger-card-header">
+              <span class="hostinger-card-icon">📁</span>
+              <span class="hostinger-card-title">Directory Structure</span>
+            </div>
+            <ul class="hostinger-card-list">
+              <li><span class="check">📂</span> /var/www/eduapp/</li>
+              <li><span class="check">├─</span> frontend/ (React)</li>
+              <li><span class="check">├─</span> backend/ (FastAPI)</li>
+              <li><span class="check">├─</span> nginx/ (configs)</li>
+              <li><span class="check">├─</span> ssl/ (certificates)</li>
+              <li><span class="check">└─</span> docker-compose.yml</li>
+            </ul>
+          </div>
+          
+          <div class="hostinger-card">
+            <div class="hostinger-card-header">
+              <span class="hostinger-card-icon">🔄</span>
+              <span class="hostinger-card-title">Nginx Configuration</span>
+            </div>
+            <ul class="hostinger-card-list">
+              <li><span class="check">✓</span> Reverse Proxy to API</li>
+              <li><span class="check">✓</span> Static File Serving</li>
+              <li><span class="check">✓</span> Gzip Compression</li>
+              <li><span class="check">✓</span> HTTP/2 Enabled</li>
+              <li><span class="check">✓</span> Rate Limiting</li>
+              <li><span class="check">✓</span> Security Headers</li>
+            </ul>
+          </div>
+          
+          <div class="hostinger-card">
+            <div class="hostinger-card-header">
+              <span class="hostinger-card-icon">📊</span>
+              <span class="hostinger-card-title">Monitoring</span>
+            </div>
+            <ul class="hostinger-card-list">
+              <li><span class="check">✓</span> Docker Health Checks</li>
+              <li><span class="check">✓</span> Nginx Access Logs</li>
+              <li><span class="check">✓</span> Application Logs</li>
+              <li><span class="check">✓</span> Resource Monitoring</li>
+              <li><span class="check">✓</span> Uptime Monitoring</li>
+              <li><span class="check">✓</span> Error Alerting</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Environment Variables -->
+    <div class="section full-width" style="margin-bottom: 40px;">
+      <div class="section-header source">
+        <span class="section-icon">🔐</span>
+        <span class="section-title">GitHub Secrets & Environment Variables</span>
+        <span class="section-badge badge-github">Repository Secrets</span>
+      </div>
+      <div class="section-content">
+        <table class="env-table">
+          <thead>
+            <tr>
+              <th>Secret Name</th>
+              <th>Example Value</th>
+              <th>Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="env-name">HOSTINGER_HOST</span></td>
+              <td><span class="env-value">123.45.67.89</span></td>
+              <td class="env-desc">Hostinger VPS IP address</td>
+            </tr>
+            <tr>
+              <td><span class="env-name">HOSTINGER_USER</span></td>
+              <td><span class="env-value">deploy</span></td>
+              <td class="env-desc">SSH deployment user</td>
+            </tr>
+            <tr>
+              <td><span class="env-name">SSH_PRIVATE_KEY</span></td>
+              <td><span class="env-value">-----BEGIN RSA PRIVATE KEY-----...</span></td>
+              <td class="env-desc">SSH private key for authentication</td>
+            </tr>
+            <tr>
+              <td><span class="env-name">DOCKER_USERNAME</span></td>
+              <td><span class="env-value">yourusername</span></td>
+              <td class="env-desc">Docker Hub username</td>
+            </tr>
+            <tr>
+              <td><span class="env-name">DOCKER_PASSWORD</span></td>
+              <td><span class="env-value">dckr_pat_xxxxx</span></td>
+              <td class="env-desc">Docker Hub access token</td>
+            </tr>
+            <tr>
+              <td><span class="env-name">DOMAIN</span></td>
+              <td><span class="env-value">eduapp.yourdomain.com</span></td>
+              <td class="env-desc">Production domain name</td>
+            </tr>
+            <tr>
+              <td><span class="env-name">API_URL</span></td>
+              <td><span class="env-value">https://api.eduapp.com</span></td>
+              <td class="env-desc">Backend API URL for frontend</td>
+            </tr>
+            <tr>
+              <td><span class="env-name">DATABASE_URL</span></td>
+              <td><span class="env-value">postgresql://user:pass@neon.tech/db</span></td>
+              <td class="env-desc">PostgreSQL connection string</td>
+            </tr>
+            <tr>
+              <td><span class="env-name">JWT_SECRET</span></td>
+              <td><span class="env-value">your-super-secret-key</span></td>
+              <td class="env-desc">JWT signing secret</td>
+            </tr>
+            <tr>
+              <td><span class="env-name">OLLAMA_HOST</span></td>
+              <td><span class="env-value">http://localhost:11434</span></td>
+              <td class="env-desc">Ollama API endpoint</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    
+    <!-- Deployment Timeline -->
+    <div class="section-grid">
+      <div class="section">
+        <div class="section-header deploy">
+          <span class="section-icon">📋</span>
+          <span class="section-title">Deployment Steps</span>
+          <span class="section-badge badge-deploy">Timeline</span>
+        </div>
+        <div class="section-content">
+          <div class="deploy-timeline">
+            <div class="timeline-item">
+              <div class="timeline-title">1. Developer Pushes Code</div>
+              <div class="timeline-desc">Code pushed to main branch triggers workflow</div>
+            </div>
+            <div class="timeline-item">
+              <div class="timeline-title">2. Run Automated Tests</div>
+              <div class="timeline-desc">Backend and frontend tests execute (~3 min)</div>
+            </div>
+            <div class="timeline-item">
+              <div class="timeline-title">3. Build Frontend Assets</div>
+              <div class="timeline-desc">React app compiled and optimized (~2 min)</div>
+            </div>
+            <div class="timeline-item">
+              <div class="timeline-title">4. Build Docker Image</div>
+              <div class="timeline-desc">Backend containerized and pushed (~4 min)</div>
+            </div>
+            <div class="timeline-item">
+              <div class="timeline-title">5. Deploy to Hostinger</div>
+              <div class="timeline-desc">Files synced and containers updated (~2 min)</div>
+            </div>
+            <div class="timeline-item">
+              <div class="timeline-title">6. Health Check</div>
+              <div class="timeline-desc">Verify application is running correctly</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Docker Compose -->
+      <div class="section">
+        <div class="section-header hostinger">
+          <span class="section-icon">🐳</span>
+          <span class="section-title">Docker Compose</span>
+          <span class="section-badge badge-hostinger">Production</span>
+        </div>
+        <div class="section-content">
+          <div class="yaml-container">
+            <div class="yaml-header">
+              <span class="yaml-dot red"></span>
+              <span class="yaml-dot yellow"></span>
+              <span class="yaml-dot green"></span>
+              <span class="yaml-filename">docker-compose.yml</span>
+            </div>
+            <div class="yaml-content" style="max-height: 400px;">
+<span class="key">version:</span> <span class="string">'3.8'</span>
+
+<span class="key">services:</span>
+  <span class="key">backend:</span>
+    <span class="key">image:</span> <span class="string">youruser/eduapp-backend:latest</span>
+    <span class="key">container_name:</span> <span class="string">eduapp-backend</span>
+    <span class="key">restart:</span> <span class="string">always</span>
+    <span class="key">ports:</span>
+      - <span class="string">"8000:8000"</span>
+    <span class="key">environment:</span>
+      - <span class="value">DATABASE_URL=${DATABASE_URL}</span>
+      - <span class="value">JWT_SECRET=${JWT_SECRET}</span>
+      - <span class="value">OLLAMA_HOST=http://ollama:11434</span>
+    <span class="key">depends_on:</span>
+      - <span class="string">ollama</span>
+    <span class="key">networks:</span>
+      - <span class="string">eduapp-network</span>
+    <span class="key">healthcheck:</span>
+      <span class="key">test:</span> [<span class="string">"CMD"</span>, <span class="string">"curl"</span>, <span class="string">"-f"</span>, <span class="string">"http://localhost:8000/health"</span>]
+      <span class="key">interval:</span> <span class="string">30s</span>
+      <span class="key">timeout:</span> <span class="string">10s</span>
+      <span class="key">retries:</span> <span class="value">3</span>
+
+  <span class="key">ollama:</span>
+    <span class="key">image:</span> <span class="string">ollama/ollama:latest</span>
+    <span class="key">container_name:</span> <span class="string">eduapp-ollama</span>
+    <span class="key">restart:</span> <span class="string">always</span>
+    <span class="key">volumes:</span>
+      - <span class="string">ollama-data:/root/.ollama</span>
+    <span class="key">ports:</span>
+      - <span class="string">"11434:11434"</span>
+    <span class="key">networks:</span>
+      - <span class="string">eduapp-network</span>
+
+<span class="key">networks:</span>
+  <span class="key">eduapp-network:</span>
+    <span class="key">driver:</span> <span class="string">bridge</span>
+
+<span class="key">volumes:</span>
+  <span class="key">ollama-data:</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Nginx Config -->
+    <div class="section full-width" style="margin-bottom: 40px;">
+      <div class="section-header hostinger">
+        <span class="section-icon">🔄</span>
+        <span class="section-title">Nginx Configuration</span>
+        <span class="section-badge badge-hostinger">/etc/nginx/sites-available/eduapp</span>
+      </div>
+      <div class="section-content">
+        <div class="yaml-container">
+          <div class="yaml-header">
+            <span class="yaml-dot red"></span>
+            <span class="yaml-dot yellow"></span>
+            <span class="yaml-dot green"></span>
+            <span class="yaml-filename">eduapp.conf</span>
+          </div>
+          <div class="yaml-content">
+<span class="comment"># Redirect HTTP to HTTPS</span>
+<span class="key">server</span> {
+    <span class="key">listen</span> <span class="value">80</span>;
+    <span class="key">server_name</span> <span class="string">eduapp.yourdomain.com</span>;
+    <span class="key">return</span> <span class="value">301</span> <span class="string">https://$server_name$request_uri</span>;
+}
+
+<span class="comment"># Main HTTPS Server</span>
+<span class="key">server</span> {
+    <span class="key">listen</span> <span class="value">443</span> <span class="string">ssl http2</span>;
+    <span class="key">server_name</span> <span class="string">eduapp.yourdomain.com</span>;
+
+    <span class="comment"># SSL Configuration</span>
+    <span class="key">ssl_certificate</span> <span class="string">/etc/letsencrypt/live/eduapp.yourdomain.com/fullchain.pem</span>;
+    <span class="key">ssl_certificate_key</span> <span class="string">/etc/letsencrypt/live/eduapp.yourdomain.com/privkey.pem</span>;
+    <span class="key">ssl_protocols</span> <span class="string">TLSv1.2 TLSv1.3</span>;
+    <span class="key">ssl_ciphers</span> <span class="string">ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA256</span>;
+
+    <span class="comment"># Security Headers</span>
+    <span class="key">add_header</span> <span class="string">X-Frame-Options</span> <span class="value">"SAMEORIGIN"</span>;
+    <span class="key">add_header</span> <span class="string">X-Content-Type-Options</span> <span class="value">"nosniff"</span>;
+    <span class="key">add_header</span> <span class="string">X-XSS-Protection</span> <span class="value">"1; mode=block"</span>;
+
+    <span class="comment"># Gzip Compression</span>
+    <span class="key">gzip</span> <span class="bool">on</span>;
+    <span class="key">gzip_types</span> <span class="string">text/plain text/css application/json application/javascript</span>;
+
+    <span class="comment"># Frontend - React Static Files</span>
+    <span class="key">location</span> / {
+        <span class="key">root</span> <span class="string">/var/www/eduapp/frontend</span>;
+        <span class="key">index</span> <span class="string">index.html</span>;
+        <span class="key">try_files</span> <span class="string">$uri $uri/ /index.html</span>;
+
+        <span class="comment"># Cache static assets</span>
+        <span class="key">location</span> <span class="string">~* \.(js|css|png|jpg|jpeg|gif|ico|svg|woff2)$</span> {
+            <span class="key">expires</span> <span class="value">1y</span>;
+            <span class="key">add_header</span> <span class="string">Cache-Control</span> <span class="value">"public, immutable"</span>;
+        }
+    }
+
+    <span class="comment"># Backend API - Reverse Proxy</span>
+    <span class="key">location</span> /api {
+        <span class="key">proxy_pass</span> <span class="string">http://localhost:8000</span>;
+        <span class="key">proxy_http_version</span> <span class="value">1.1</span>;
+        <span class="key">proxy_set_header</span> <span class="string">Upgrade $http_upgrade</span>;
+        <span class="key">proxy_set_header</span> <span class="string">Connection 'upgrade'</span>;
+        <span class="key">proxy_set_header</span> <span class="string">Host $host</span>;
+        <span class="key">proxy_set_header</span> <span class="string">X-Real-IP $remote_addr</span>;
+        <span class="key">proxy_set_header</span> <span class="string">X-Forwarded-For $proxy_add_x_forwarded_for</span>;
+        <span class="key">proxy_set_header</span> <span class="string">X-Forwarded-Proto $scheme</span>;
+        <span class="key">proxy_cache_bypass</span> <span class="string">$http_upgrade</span>;
+
+        <span class="comment"># Rate Limiting</span>
+        <span class="key">limit_req</span> <span class="string">zone=api burst=20 nodelay</span>;
+    }
+
+    <span class="comment"># Health Check Endpoint</span>
+    <span class="key">location</span> /health {
+        <span class="key">proxy_pass</span> <span class="string">http://localhost:8000/health</span>;
+    }
+}
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Status Indicators -->
+    <div class="status-grid">
+      <div class="status-badge">
+        <span class="status-dot green"></span>
+        <span>Production Live</span>
+      </div>
+      <div class="status-badge">
+        <span class="status-dot blue"></span>
+        <span>CI/CD Active</span>
+      </div>
+      <div class="status-badge">
+        <span class="status-dot green"></span>
+        <span>SSL Valid</span>
+      </div>
+      <div class="status-badge">
+        <span class="status-dot green"></span>
+        <span>Health Checks OK</span>
+      </div>
+      <div class="status-badge">
+        <span class="status-dot orange"></span>
+        <span>Last Deploy: 2 min ago</span>
+      </div>
+    </div>
+    
+    <!-- Legend -->
+    <div class="legend">
+      <div class="legend-item">
+        <div class="legend-color legend-github"></div>
+        <span>GitHub</span>
+      </div>
+      <div class="legend-item">
+        <div class="legend-color legend-actions"></div>
+        <span>GitHub Actions</span>
+      </div>
+      <div class="legend-item">
+        <div class="legend-color legend-docker"></div>
+        <span>Docker</span>
+      </div>
+      <div class="legend-item">
+        <div class="legend-color legend-hostinger"></div>
+        <span>Hostinger</span>
+      </div>
+      <div class="legend-item">
+        <div class="legend-color legend-success"></div>
+        <span>Success/Active</span>
+      </div>
+    </div>
+    
+  </div>
+</body>
+</html>

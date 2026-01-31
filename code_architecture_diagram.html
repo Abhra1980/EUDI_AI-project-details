@@ -1,0 +1,1249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Education App - Code Architecture</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
+      background: #0d1117;
+      min-height: 100vh;
+      padding: 40px 20px;
+      color: #c9d1d9;
+    }
+    
+    .container {
+      max-width: 1600px;
+      margin: 0 auto;
+    }
+    
+    h1 {
+      text-align: center;
+      font-size: 2.2rem;
+      margin-bottom: 8px;
+      color: #58a6ff;
+    }
+    
+    .subtitle {
+      text-align: center;
+      color: #8b949e;
+      margin-bottom: 40px;
+      font-size: 1rem;
+    }
+    
+    /* Main Grid Layout */
+    .code-architecture {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 30px;
+    }
+    
+    @media (max-width: 1200px) {
+      .code-architecture {
+        grid-template-columns: 1fr;
+      }
+    }
+    
+    /* Section Styles */
+    .section {
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    
+    .section-header {
+      background: linear-gradient(90deg, #21262d, #161b22);
+      padding: 15px 20px;
+      border-bottom: 1px solid #30363d;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    
+    .section-icon {
+      font-size: 1.5rem;
+    }
+    
+    .section-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: #f0f6fc;
+    }
+    
+    .section-tech {
+      margin-left: auto;
+      background: #30363d;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      color: #8b949e;
+    }
+    
+    .section-content {
+      padding: 20px;
+    }
+    
+    /* File Tree Styles */
+    .file-tree {
+      font-size: 0.85rem;
+      line-height: 1.8;
+    }
+    
+    .tree-item {
+      display: flex;
+      align-items: center;
+      padding: 4px 8px;
+      border-radius: 6px;
+      transition: background 0.2s;
+    }
+    
+    .tree-item:hover {
+      background: #21262d;
+    }
+    
+    .tree-indent {
+      display: inline-block;
+      width: 20px;
+      color: #30363d;
+    }
+    
+    .tree-icon {
+      margin-right: 8px;
+      font-size: 1rem;
+    }
+    
+    .tree-name {
+      color: #c9d1d9;
+    }
+    
+    .tree-name.folder {
+      color: #58a6ff;
+      font-weight: 500;
+    }
+    
+    .tree-name.file-py { color: #3572A5; }
+    .tree-name.file-ts { color: #3178c6; }
+    .tree-name.file-tsx { color: #61dafb; }
+    .tree-name.file-json { color: #f5a623; }
+    .tree-name.file-md { color: #83a598; }
+    .tree-name.file-sql { color: #e38c00; }
+    .tree-name.file-env { color: #8b949e; }
+    
+    .tree-desc {
+      margin-left: auto;
+      color: #6e7681;
+      font-size: 0.75rem;
+      font-style: italic;
+    }
+    
+    /* Module Cards */
+    .module-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 15px;
+    }
+    
+    .module-card {
+      background: #21262d;
+      border: 1px solid #30363d;
+      border-radius: 10px;
+      padding: 15px;
+      transition: all 0.3s;
+    }
+    
+    .module-card:hover {
+      border-color: #58a6ff;
+      transform: translateY(-2px);
+    }
+    
+    .module-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    
+    .module-icon {
+      font-size: 1.3rem;
+    }
+    
+    .module-name {
+      font-weight: 600;
+      color: #f0f6fc;
+      font-size: 0.9rem;
+    }
+    
+    .module-path {
+      font-size: 0.7rem;
+      color: #58a6ff;
+      margin-bottom: 8px;
+      font-family: monospace;
+    }
+    
+    .module-desc {
+      font-size: 0.8rem;
+      color: #8b949e;
+      line-height: 1.5;
+    }
+    
+    /* Dependency Flow */
+    .flow-section {
+      grid-column: 1 / -1;
+    }
+    
+    .dependency-flow {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 20px;
+      padding: 20px;
+    }
+    
+    .dep-box {
+      background: #21262d;
+      border: 2px solid #30363d;
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+      min-width: 150px;
+      transition: all 0.3s;
+    }
+    
+    .dep-box:hover {
+      transform: scale(1.05);
+    }
+    
+    .dep-box.frontend { border-color: #61dafb; }
+    .dep-box.backend { border-color: #3572A5; }
+    .dep-box.ai { border-color: #ffd93d; }
+    .dep-box.database { border-color: #336791; }
+    
+    .dep-icon {
+      font-size: 2rem;
+      margin-bottom: 8px;
+    }
+    
+    .dep-name {
+      font-weight: 600;
+      color: #f0f6fc;
+      margin-bottom: 4px;
+    }
+    
+    .dep-tech {
+      font-size: 0.75rem;
+      color: #8b949e;
+    }
+    
+    .dep-arrow {
+      font-size: 2rem;
+      color: #30363d;
+    }
+    
+    /* API Routes Table */
+    .api-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+    }
+    
+    .api-table th {
+      background: #21262d;
+      padding: 12px;
+      text-align: left;
+      color: #f0f6fc;
+      font-weight: 600;
+      border-bottom: 2px solid #30363d;
+    }
+    
+    .api-table td {
+      padding: 10px 12px;
+      border-bottom: 1px solid #21262d;
+    }
+    
+    .api-table tr:hover td {
+      background: #161b22;
+    }
+    
+    .method {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-weight: 600;
+      font-size: 0.7rem;
+    }
+    
+    .method.get { background: #238636; color: #fff; }
+    .method.post { background: #1f6feb; color: #fff; }
+    .method.put { background: #9e6a03; color: #fff; }
+    .method.delete { background: #da3633; color: #fff; }
+    
+    .endpoint {
+      font-family: monospace;
+      color: #58a6ff;
+    }
+    
+    /* Database Schema */
+    .schema-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 15px;
+    }
+    
+    .schema-table {
+      background: #21262d;
+      border: 1px solid #30363d;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    
+    .schema-header {
+      background: #30363d;
+      padding: 12px 15px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .schema-icon {
+      font-size: 1rem;
+    }
+    
+    .schema-name {
+      font-weight: 600;
+      color: #f0f6fc;
+      font-size: 0.9rem;
+    }
+    
+    .schema-fields {
+      padding: 10px 15px;
+    }
+    
+    .schema-field {
+      display: flex;
+      justify-content: space-between;
+      padding: 6px 0;
+      border-bottom: 1px solid #30363d;
+      font-size: 0.8rem;
+    }
+    
+    .schema-field:last-child {
+      border-bottom: none;
+    }
+    
+    .field-name {
+      color: #c9d1d9;
+    }
+    
+    .field-name.pk {
+      color: #ffd93d;
+    }
+    
+    .field-name.fk {
+      color: #a371f7;
+    }
+    
+    .field-type {
+      color: #7ee787;
+      font-size: 0.75rem;
+    }
+    
+    /* Component Hierarchy */
+    .component-tree {
+      background: #21262d;
+      border-radius: 10px;
+      padding: 20px;
+    }
+    
+    .comp-item {
+      margin: 8px 0;
+      padding: 8px 12px;
+      background: #161b22;
+      border-radius: 6px;
+      border-left: 3px solid #30363d;
+    }
+    
+    .comp-item.level-0 { border-left-color: #58a6ff; margin-left: 0; }
+    .comp-item.level-1 { border-left-color: #3fb950; margin-left: 25px; }
+    .comp-item.level-2 { border-left-color: #a371f7; margin-left: 50px; }
+    .comp-item.level-3 { border-left-color: #f78166; margin-left: 75px; }
+    
+    .comp-name {
+      font-weight: 500;
+      color: #f0f6fc;
+      font-size: 0.85rem;
+    }
+    
+    .comp-file {
+      font-size: 0.7rem;
+      color: #8b949e;
+      margin-top: 2px;
+    }
+    
+    /* Legend */
+    .legend {
+      grid-column: 1 / -1;
+      display: flex;
+      justify-content: center;
+      gap: 30px;
+      flex-wrap: wrap;
+      padding: 20px;
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 12px;
+      margin-top: 20px;
+    }
+    
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+    }
+    
+    .legend-color {
+      width: 16px;
+      height: 16px;
+      border-radius: 4px;
+    }
+    
+    .legend-py { background: #3572A5; }
+    .legend-ts { background: #3178c6; }
+    .legend-react { background: #61dafb; }
+    .legend-sql { background: #336791; }
+    .legend-ai { background: #ffd93d; }
+    
+    /* Full Width Sections */
+    .full-width {
+      grid-column: 1 / -1;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>📁 Code Architecture Diagram</h1>
+    <p class="subtitle">Smart Education App - Module Structure & Dependencies</p>
+    
+    <div class="code-architecture">
+      
+      <!-- Project Root Structure -->
+      <div class="section">
+        <div class="section-header">
+          <span class="section-icon">🏠</span>
+          <span class="section-title">Project Root Structure</span>
+          <span class="section-tech">education_app_2026_olama/</span>
+        </div>
+        <div class="section-content">
+          <div class="file-tree">
+            <div class="tree-item">
+              <span class="tree-icon">📁</span>
+              <span class="tree-name folder">backend/</span>
+              <span class="tree-desc">FastAPI Server</span>
+            </div>
+            <div class="tree-item">
+              <span class="tree-indent">├─</span>
+              <span class="tree-icon">📁</span>
+              <span class="tree-name folder">app/</span>
+              <span class="tree-desc">Main application</span>
+            </div>
+            <div class="tree-item">
+              <span class="tree-indent">├─</span>
+              <span class="tree-icon">📁</span>
+              <span class="tree-name folder">tests/</span>
+              <span class="tree-desc">Unit tests</span>
+            </div>
+            <div class="tree-item">
+              <span class="tree-indent">└─</span>
+              <span class="tree-icon">📄</span>
+              <span class="tree-name file-py">requirements.txt</span>
+            </div>
+            <div class="tree-item">
+              <span class="tree-icon">📁</span>
+              <span class="tree-name folder">frontend/</span>
+              <span class="tree-desc">React Application</span>
+            </div>
+            <div class="tree-item">
+              <span class="tree-indent">├─</span>
+              <span class="tree-icon">📁</span>
+              <span class="tree-name folder">src/</span>
+              <span class="tree-desc">Source code</span>
+            </div>
+            <div class="tree-item">
+              <span class="tree-indent">├─</span>
+              <span class="tree-icon">📁</span>
+              <span class="tree-name folder">public/</span>
+              <span class="tree-desc">Static assets</span>
+            </div>
+            <div class="tree-item">
+              <span class="tree-indent">└─</span>
+              <span class="tree-icon">📄</span>
+              <span class="tree-name file-json">package.json</span>
+            </div>
+            <div class="tree-item">
+              <span class="tree-icon">📁</span>
+              <span class="tree-name folder">Data/</span>
+              <span class="tree-desc">Educational content</span>
+            </div>
+            <div class="tree-item">
+              <span class="tree-icon">📁</span>
+              <span class="tree-name folder">json_file/</span>
+              <span class="tree-desc">Parsed content data</span>
+            </div>
+            <div class="tree-item">
+              <span class="tree-icon">📄</span>
+              <span class="tree-name file-md">README.md</span>
+            </div>
+            <div class="tree-item">
+              <span class="tree-icon">📄</span>
+              <span class="tree-name file-env">.env</span>
+              <span class="tree-desc">Environment vars</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Backend Structure -->
+      <div class="section">
+        <div class="section-header">
+          <span class="section-icon">🐍</span>
+          <span class="section-title">Backend Structure</span>
+          <span class="section-tech">Python / FastAPI</span>
+        </div>
+        <div class="section-content">
+          <div class="file-tree">
+            <div class="tree-item">
+              <span class="tree-icon">📁</span>
+              <span class="tree-name folder">backend/app/</span>
+            </div>
+            <div class="tree-item">
+              <span class="tree-indent">├─</span>
+              <span class="tree-icon">📄</span>
+              <span class="tree-name file-py">main.py</span>
+              <span class="tree-desc">FastAPI entry point</span>
+            </div>
+            <div class="tree-item">
+              <span class="tree-indent">├─</span>
+              <span class="tree-icon">📄</span>
+              <span class="tree-name file-py">config.py</span>
+              <span class="tree-desc">App configuration</span>
+            </div>
+            <div class="tree-item">
+              <span class="tree-indent">├─</span>
+              <span class="tree-icon">📄</span>
+              <span class="tree-name file-py">database.py</span>
+              <span class="tree-desc">DB connection</span>
+            </div>
+            <div class="tree-item">
+              <span class="tree-indent">├─</span>
+              <span class="tree-icon">📁</span>
+              <span class="tree-name folder">routers/</span>
+              <span class="tree-desc">API endpoints</span>
+            </div>
+            <div class="tree-item">
+              <span class="tree-indent">│</span>
+              <span class="tree-indent">├─</span>
+              <span class="tree-icon">📄</span>
+              <span class="tree-name file-py">auth.py</span>
+            </div>
+            <div class="tree-item">
+              <span class="tree-indent">│</span>
+              <span class="tree-indent">├─</span>
+              <span class="tree-icon">📄</span>
+              <span class="tree-name file-py">content.py</span>
+            </div>
+            <div class="tree-item">
+              <span class="tree-indent">│</span>
+              <span class="tree-indent">├─</span>
+              <span class="tree-icon">📄</span>
+              <span class="tree-name file-py">tutor.py</span>
+            </div>
+            <div class="tree-item">
+              <span class="tree-indent">│</span>
+              <span class="tree-indent">└─</span>
+              <span class="tree-icon">📄</span>
+              <span class="tree-name file-py">assessment.py</span>
+            </div>
+            <div class="tree-item">
+              <span class="tree-indent">├─</span>
+              <span class="tree-icon">📁</span>
+              <span class="tree-name folder">models/</span>
+              <span class="tree-desc">SQLAlchemy models</span>
+            </div>
+            <div class="tree-item">
+              <span class="tree-indent">├─</span>
+              <span class="tree-icon">📁</span>
+              <span class="tree-name folder">schemas/</span>
+              <span class="tree-desc">Pydantic schemas</span>
+            </div>
+            <div class="tree-item">
+              <span class="tree-indent">├─</span>
+              <span class="tree-icon">📁</span>
+              <span class="tree-name folder">services/</span>
+              <span class="tree-desc">Business logic</span>
+            </div>
+            <div class="tree-item">
+              <span class="tree-indent">└─</span>
+              <span class="tree-icon">📁</span>
+              <span class="tree-name folder">utils/</span>
+              <span class="tree-desc">Helper functions</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Frontend Structure -->
+      <div class="section">
+        <div class="section-header">
+          <span class="section-icon">⚛️</span>
+          <span class="section-title">Frontend Structure</span>
+          <span class="section-tech">React / TypeScript</span>
+        </div>
+        <div class="section-content">
+          <div class="file-tree">
+            <div class="tree-item">
+              <span class="tree-icon">📁</span>
+              <span class="tree-name folder">frontend/src/</span>
+            </div>
+            <div class="tree-item">
+              <span class="tree-indent">├─</span>
+              <span class="tree-icon">📄</span>
+              <span class="tree-name file-tsx">App.tsx</span>
+              <span class="tree-desc">Root component</span>
+            </div>
+            <div class="tree-item">
+              <span class="tree-indent">├─</span>
+              <span class="tree-icon">📄</span>
+              <span class="tree-name file-tsx">main.tsx</span>
+              <span class="tree-desc">Entry point</span>
+            </div>
+            <div class="tree-item">
+              <span class="tree-indent">├─</span>
+              <span class="tree-icon">📁</span>
+              <span class="tree-name folder">components/</span>
+            </div>
+            <div class="tree-item">
+              <span class="tree-indent">│</span>
+              <span class="tree-indent">├─</span>
+              <span class="tree-icon">📁</span>
+              <span class="tree-name folder">auth/</span>
+            </div>
+            <div class="tree-item">
+              <span class="tree-indent">│</span>
+              <span class="tree-indent">├─</span>
+              <span class="tree-icon">📁</span>
+              <span class="tree-name folder">tutor/</span>
+            </div>
+            <div class="tree-item">
+              <span class="tree-indent">│</span>
+              <span class="tree-indent">├─</span>
+              <span class="tree-icon">📁</span>
+              <span class="tree-name folder">content/</span>
+            </div>
+            <div class="tree-item">
+              <span class="tree-indent">│</span>
+              <span class="tree-indent">└─</span>
+              <span class="tree-icon">📁</span>
+              <span class="tree-name folder">common/</span>
+            </div>
+            <div class="tree-item">
+              <span class="tree-indent">├─</span>
+              <span class="tree-icon">📁</span>
+              <span class="tree-name folder">pages/</span>
+              <span class="tree-desc">Route pages</span>
+            </div>
+            <div class="tree-item">
+              <span class="tree-indent">├─</span>
+              <span class="tree-icon">📁</span>
+              <span class="tree-name folder">hooks/</span>
+              <span class="tree-desc">Custom hooks</span>
+            </div>
+            <div class="tree-item">
+              <span class="tree-indent">├─</span>
+              <span class="tree-icon">📁</span>
+              <span class="tree-name folder">services/</span>
+              <span class="tree-desc">API calls</span>
+            </div>
+            <div class="tree-item">
+              <span class="tree-indent">├─</span>
+              <span class="tree-icon">📁</span>
+              <span class="tree-name folder">store/</span>
+              <span class="tree-desc">State management</span>
+            </div>
+            <div class="tree-item">
+              <span class="tree-indent">├─</span>
+              <span class="tree-icon">📁</span>
+              <span class="tree-name folder">types/</span>
+              <span class="tree-desc">TypeScript types</span>
+            </div>
+            <div class="tree-item">
+              <span class="tree-indent">└─</span>
+              <span class="tree-icon">📁</span>
+              <span class="tree-name folder">utils/</span>
+              <span class="tree-desc">Utilities</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Backend Modules -->
+      <div class="section">
+        <div class="section-header">
+          <span class="section-icon">📦</span>
+          <span class="section-title">Backend Modules</span>
+          <span class="section-tech">Services & Routers</span>
+        </div>
+        <div class="section-content">
+          <div class="module-grid">
+            <div class="module-card">
+              <div class="module-header">
+                <span class="module-icon">🔐</span>
+                <span class="module-name">Auth Module</span>
+              </div>
+              <div class="module-path">routers/auth.py</div>
+              <div class="module-desc">JWT authentication, user registration, login/logout, password hashing</div>
+            </div>
+            <div class="module-card">
+              <div class="module-header">
+                <span class="module-icon">📚</span>
+                <span class="module-name">Content Module</span>
+              </div>
+              <div class="module-path">routers/content.py</div>
+              <div class="module-desc">Board/class/subject navigation, topic retrieval, custom topics</div>
+            </div>
+            <div class="module-card">
+              <div class="module-header">
+                <span class="module-icon">🤖</span>
+                <span class="module-name">Tutor Module</span>
+              </div>
+              <div class="module-path">routers/tutor.py</div>
+              <div class="module-desc">AI explanations, chat sessions, adaptive teaching</div>
+            </div>
+            <div class="module-card">
+              <div class="module-header">
+                <span class="module-icon">📝</span>
+                <span class="module-name">Assessment Module</span>
+              </div>
+              <div class="module-path">routers/assessment.py</div>
+              <div class="module-desc">Question generation, test creation, auto-grading</div>
+            </div>
+            <div class="module-card">
+              <div class="module-header">
+                <span class="module-icon">📊</span>
+                <span class="module-name">Analytics Module</span>
+              </div>
+              <div class="module-path">routers/analytics.py</div>
+              <div class="module-desc">Progress tracking, performance reports, insights</div>
+            </div>
+            <div class="module-card">
+              <div class="module-header">
+                <span class="module-icon">🦙</span>
+                <span class="module-name">Ollama Service</span>
+              </div>
+              <div class="module-path">services/ollama.py</div>
+              <div class="module-desc">LLM integration, prompt management, response parsing</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Dependency Flow -->
+      <div class="section flow-section full-width">
+        <div class="section-header">
+          <span class="section-icon">🔄</span>
+          <span class="section-title">Data Flow & Dependencies</span>
+          <span class="section-tech">Request → Response</span>
+        </div>
+        <div class="section-content">
+          <div class="dependency-flow">
+            <div class="dep-box frontend">
+              <div class="dep-icon">⚛️</div>
+              <div class="dep-name">React Frontend</div>
+              <div class="dep-tech">TypeScript + Vite</div>
+            </div>
+            <span class="dep-arrow">→</span>
+            <div class="dep-box backend">
+              <div class="dep-icon">🚀</div>
+              <div class="dep-name">FastAPI</div>
+              <div class="dep-tech">REST API</div>
+            </div>
+            <span class="dep-arrow">→</span>
+            <div class="dep-box ai">
+              <div class="dep-icon">🧠</div>
+              <div class="dep-name">Ollama</div>
+              <div class="dep-tech">Qwen3:8B</div>
+            </div>
+            <span class="dep-arrow">↔</span>
+            <div class="dep-box database">
+              <div class="dep-icon">🐘</div>
+              <div class="dep-name">PostgreSQL</div>
+              <div class="dep-tech">Neon Cloud</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- API Routes -->
+      <div class="section full-width">
+        <div class="section-header">
+          <span class="section-icon">🌐</span>
+          <span class="section-title">API Routes</span>
+          <span class="section-tech">RESTful Endpoints</span>
+        </div>
+        <div class="section-content">
+          <table class="api-table">
+            <thead>
+              <tr>
+                <th>Method</th>
+                <th>Endpoint</th>
+                <th>Handler</th>
+                <th>Description</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="method post">POST</span></td>
+                <td><span class="endpoint">/api/auth/register</span></td>
+                <td>auth.register()</td>
+                <td>Create new user account</td>
+              </tr>
+              <tr>
+                <td><span class="method post">POST</span></td>
+                <td><span class="endpoint">/api/auth/login</span></td>
+                <td>auth.login()</td>
+                <td>Authenticate & return JWT</td>
+              </tr>
+              <tr>
+                <td><span class="method get">GET</span></td>
+                <td><span class="endpoint">/api/content/boards</span></td>
+                <td>content.get_boards()</td>
+                <td>List available boards</td>
+              </tr>
+              <tr>
+                <td><span class="method get">GET</span></td>
+                <td><span class="endpoint">/api/content/{board}/{class}/{subject}</span></td>
+                <td>content.get_chapters()</td>
+                <td>Get chapters for subject</td>
+              </tr>
+              <tr>
+                <td><span class="method get">GET</span></td>
+                <td><span class="endpoint">/api/content/topic/{id}</span></td>
+                <td>content.get_topic()</td>
+                <td>Get topic details</td>
+              </tr>
+              <tr>
+                <td><span class="method post">POST</span></td>
+                <td><span class="endpoint">/api/tutor/explain</span></td>
+                <td>tutor.explain_topic()</td>
+                <td>Generate AI explanation</td>
+              </tr>
+              <tr>
+                <td><span class="method post">POST</span></td>
+                <td><span class="endpoint">/api/tutor/chat</span></td>
+                <td>tutor.chat()</td>
+                <td>Chat with AI tutor</td>
+              </tr>
+              <tr>
+                <td><span class="method post">POST</span></td>
+                <td><span class="endpoint">/api/tutor/question</span></td>
+                <td>tutor.generate_question()</td>
+                <td>Generate practice questions</td>
+              </tr>
+              <tr>
+                <td><span class="method post">POST</span></td>
+                <td><span class="endpoint">/api/assessment/create</span></td>
+                <td>assessment.create()</td>
+                <td>Create new assessment</td>
+              </tr>
+              <tr>
+                <td><span class="method post">POST</span></td>
+                <td><span class="endpoint">/api/assessment/{id}/submit</span></td>
+                <td>assessment.submit()</td>
+                <td>Submit & grade assessment</td>
+              </tr>
+              <tr>
+                <td><span class="method get">GET</span></td>
+                <td><span class="endpoint">/api/analytics/student/{id}</span></td>
+                <td>analytics.get_student()</td>
+                <td>Get student analytics</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      
+      <!-- Database Schema -->
+      <div class="section full-width">
+        <div class="section-header">
+          <span class="section-icon">🗄️</span>
+          <span class="section-title">Database Schema</span>
+          <span class="section-tech">PostgreSQL Tables</span>
+        </div>
+        <div class="section-content">
+          <div class="schema-grid">
+            <div class="schema-table">
+              <div class="schema-header">
+                <span class="schema-icon">👤</span>
+                <span class="schema-name">users</span>
+              </div>
+              <div class="schema-fields">
+                <div class="schema-field">
+                  <span class="field-name pk">id</span>
+                  <span class="field-type">UUID PK</span>
+                </div>
+                <div class="schema-field">
+                  <span class="field-name">email</span>
+                  <span class="field-type">VARCHAR UNIQUE</span>
+                </div>
+                <div class="schema-field">
+                  <span class="field-name">password_hash</span>
+                  <span class="field-type">VARCHAR</span>
+                </div>
+                <div class="schema-field">
+                  <span class="field-name">role</span>
+                  <span class="field-type">ENUM</span>
+                </div>
+                <div class="schema-field">
+                  <span class="field-name">created_at</span>
+                  <span class="field-type">TIMESTAMP</span>
+                </div>
+              </div>
+            </div>
+            
+            <div class="schema-table">
+              <div class="schema-header">
+                <span class="schema-icon">📖</span>
+                <span class="schema-name">content</span>
+              </div>
+              <div class="schema-fields">
+                <div class="schema-field">
+                  <span class="field-name pk">id</span>
+                  <span class="field-type">UUID PK</span>
+                </div>
+                <div class="schema-field">
+                  <span class="field-name">board</span>
+                  <span class="field-type">VARCHAR</span>
+                </div>
+                <div class="schema-field">
+                  <span class="field-name">class_level</span>
+                  <span class="field-type">INTEGER</span>
+                </div>
+                <div class="schema-field">
+                  <span class="field-name">subject</span>
+                  <span class="field-type">VARCHAR</span>
+                </div>
+                <div class="schema-field">
+                  <span class="field-name">chapter</span>
+                  <span class="field-type">VARCHAR</span>
+                </div>
+                <div class="schema-field">
+                  <span class="field-name">topic</span>
+                  <span class="field-type">VARCHAR</span>
+                </div>
+              </div>
+            </div>
+            
+            <div class="schema-table">
+              <div class="schema-header">
+                <span class="schema-icon">💬</span>
+                <span class="schema-name">sessions</span>
+              </div>
+              <div class="schema-fields">
+                <div class="schema-field">
+                  <span class="field-name pk">id</span>
+                  <span class="field-type">UUID PK</span>
+                </div>
+                <div class="schema-field">
+                  <span class="field-name fk">user_id</span>
+                  <span class="field-type">UUID FK</span>
+                </div>
+                <div class="schema-field">
+                  <span class="field-name fk">topic_id</span>
+                  <span class="field-type">UUID FK</span>
+                </div>
+                <div class="schema-field">
+                  <span class="field-name">messages</span>
+                  <span class="field-type">JSONB</span>
+                </div>
+                <div class="schema-field">
+                  <span class="field-name">started_at</span>
+                  <span class="field-type">TIMESTAMP</span>
+                </div>
+              </div>
+            </div>
+            
+            <div class="schema-table">
+              <div class="schema-header">
+                <span class="schema-icon">❓</span>
+                <span class="schema-name">questions</span>
+              </div>
+              <div class="schema-fields">
+                <div class="schema-field">
+                  <span class="field-name pk">id</span>
+                  <span class="field-type">UUID PK</span>
+                </div>
+                <div class="schema-field">
+                  <span class="field-name fk">topic_id</span>
+                  <span class="field-type">UUID FK</span>
+                </div>
+                <div class="schema-field">
+                  <span class="field-name">type</span>
+                  <span class="field-type">ENUM</span>
+                </div>
+                <div class="schema-field">
+                  <span class="field-name">question_text</span>
+                  <span class="field-type">TEXT</span>
+                </div>
+                <div class="schema-field">
+                  <span class="field-name">options</span>
+                  <span class="field-type">JSONB</span>
+                </div>
+                <div class="schema-field">
+                  <span class="field-name">answer</span>
+                  <span class="field-type">VARCHAR</span>
+                </div>
+              </div>
+            </div>
+            
+            <div class="schema-table">
+              <div class="schema-header">
+                <span class="schema-icon">📝</span>
+                <span class="schema-name">assessments</span>
+              </div>
+              <div class="schema-fields">
+                <div class="schema-field">
+                  <span class="field-name pk">id</span>
+                  <span class="field-type">UUID PK</span>
+                </div>
+                <div class="schema-field">
+                  <span class="field-name fk">user_id</span>
+                  <span class="field-type">UUID FK</span>
+                </div>
+                <div class="schema-field">
+                  <span class="field-name">questions</span>
+                  <span class="field-type">JSONB</span>
+                </div>
+                <div class="schema-field">
+                  <span class="field-name">score</span>
+                  <span class="field-type">DECIMAL</span>
+                </div>
+                <div class="schema-field">
+                  <span class="field-name">time_taken</span>
+                  <span class="field-type">INTEGER</span>
+                </div>
+              </div>
+            </div>
+            
+            <div class="schema-table">
+              <div class="schema-header">
+                <span class="schema-icon">📈</span>
+                <span class="schema-name">progress</span>
+              </div>
+              <div class="schema-fields">
+                <div class="schema-field">
+                  <span class="field-name pk">id</span>
+                  <span class="field-type">UUID PK</span>
+                </div>
+                <div class="schema-field">
+                  <span class="field-name fk">user_id</span>
+                  <span class="field-type">UUID FK</span>
+                </div>
+                <div class="schema-field">
+                  <span class="field-name fk">topic_id</span>
+                  <span class="field-type">UUID FK</span>
+                </div>
+                <div class="schema-field">
+                  <span class="field-name">mastery_level</span>
+                  <span class="field-type">DECIMAL</span>
+                </div>
+                <div class="schema-field">
+                  <span class="field-name">attempts</span>
+                  <span class="field-type">INTEGER</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- React Component Hierarchy -->
+      <div class="section">
+        <div class="section-header">
+          <span class="section-icon">🌳</span>
+          <span class="section-title">React Component Tree</span>
+          <span class="section-tech">Component Hierarchy</span>
+        </div>
+        <div class="section-content">
+          <div class="component-tree">
+            <div class="comp-item level-0">
+              <div class="comp-name">App</div>
+              <div class="comp-file">App.tsx - Root component with router</div>
+            </div>
+            <div class="comp-item level-1">
+              <div class="comp-name">AuthProvider</div>
+              <div class="comp-file">context/AuthContext.tsx</div>
+            </div>
+            <div class="comp-item level-1">
+              <div class="comp-name">Layout</div>
+              <div class="comp-file">components/common/Layout.tsx</div>
+            </div>
+            <div class="comp-item level-2">
+              <div class="comp-name">Navbar</div>
+              <div class="comp-file">components/common/Navbar.tsx</div>
+            </div>
+            <div class="comp-item level-2">
+              <div class="comp-name">Sidebar</div>
+              <div class="comp-file">components/common/Sidebar.tsx</div>
+            </div>
+            <div class="comp-item level-1">
+              <div class="comp-name">Routes</div>
+              <div class="comp-file">React Router DOM</div>
+            </div>
+            <div class="comp-item level-2">
+              <div class="comp-name">Dashboard</div>
+              <div class="comp-file">pages/Dashboard.tsx</div>
+            </div>
+            <div class="comp-item level-2">
+              <div class="comp-name">ContentBrowser</div>
+              <div class="comp-file">pages/ContentBrowser.tsx</div>
+            </div>
+            <div class="comp-item level-3">
+              <div class="comp-name">BoardSelector</div>
+              <div class="comp-file">components/content/BoardSelector.tsx</div>
+            </div>
+            <div class="comp-item level-3">
+              <div class="comp-name">TopicList</div>
+              <div class="comp-file">components/content/TopicList.tsx</div>
+            </div>
+            <div class="comp-item level-2">
+              <div class="comp-name">TutorSession</div>
+              <div class="comp-file">pages/TutorSession.tsx</div>
+            </div>
+            <div class="comp-item level-3">
+              <div class="comp-name">ChatWindow</div>
+              <div class="comp-file">components/tutor/ChatWindow.tsx</div>
+            </div>
+            <div class="comp-item level-3">
+              <div class="comp-name">QuestionCard</div>
+              <div class="comp-file">components/tutor/QuestionCard.tsx</div>
+            </div>
+            <div class="comp-item level-2">
+              <div class="comp-name">Assessment</div>
+              <div class="comp-file">pages/Assessment.tsx</div>
+            </div>
+            <div class="comp-item level-2">
+              <div class="comp-name">Analytics</div>
+              <div class="comp-file">pages/Analytics.tsx</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Services Layer -->
+      <div class="section">
+        <div class="section-header">
+          <span class="section-icon">⚙️</span>
+          <span class="section-title">Services Layer</span>
+          <span class="section-tech">Business Logic</span>
+        </div>
+        <div class="section-content">
+          <div class="module-grid">
+            <div class="module-card">
+              <div class="module-header">
+                <span class="module-icon">🦙</span>
+                <span class="module-name">OllamaService</span>
+              </div>
+              <div class="module-path">services/ollama.py</div>
+              <div class="module-desc">
+                • generate_explanation()<br>
+                • generate_question()<br>
+                • evaluate_answer()<br>
+                • chat_completion()
+              </div>
+            </div>
+            <div class="module-card">
+              <div class="module-header">
+                <span class="module-icon">👤</span>
+                <span class="module-name">UserService</span>
+              </div>
+              <div class="module-path">services/user.py</div>
+              <div class="module-desc">
+                • create_user()<br>
+                • authenticate()<br>
+                • get_profile()<br>
+                • update_settings()
+              </div>
+            </div>
+            <div class="module-card">
+              <div class="module-header">
+                <span class="module-icon">📚</span>
+                <span class="module-name">ContentService</span>
+              </div>
+              <div class="module-path">services/content.py</div>
+              <div class="module-desc">
+                • get_curriculum()<br>
+                • load_topic()<br>
+                • create_custom()<br>
+                • search_content()
+              </div>
+            </div>
+            <div class="module-card">
+              <div class="module-header">
+                <span class="module-icon">📊</span>
+                <span class="module-name">AnalyticsService</span>
+              </div>
+              <div class="module-path">services/analytics.py</div>
+              <div class="module-desc">
+                • track_progress()<br>
+                • calculate_mastery()<br>
+                • generate_report()<br>
+                • identify_gaps()
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Legend -->
+      <div class="legend">
+        <div class="legend-item">
+          <div class="legend-color legend-py"></div>
+          <span>Python Files</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-color legend-ts"></div>
+          <span>TypeScript</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-color legend-react"></div>
+          <span>React/TSX</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-color legend-sql"></div>
+          <span>PostgreSQL</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-color legend-ai"></div>
+          <span>AI/Ollama</span>
+        </div>
+        <div class="legend-item">
+          <span style="color: #ffd93d;">🔑 PK</span>
+          <span>Primary Key</span>
+        </div>
+        <div class="legend-item">
+          <span style="color: #a371f7;">🔗 FK</span>
+          <span>Foreign Key</span>
+        </div>
+      </div>
+      
+    </div>
+  </div>
+</body>
+</html>
